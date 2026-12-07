@@ -190,6 +190,33 @@
             background: rgba(85, 70, 180, 0.7);
             transform: scale(1.02);
         }
+        /* 投稿專區 */
+        .submission-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 0.2rem;
+            margin-bottom: 0.2rem;
+            padding: 0.8rem 0.6rem;
+            background: rgba(25, 30, 45, 0.5);
+            border-radius: 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .submission-title {
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #cdc7ff;
+            letter-spacing: 1px;
+            margin-bottom: 0.1rem;
+        }
+        .submission-section .link-btn {
+            margin: 0;
+            background: rgba(30, 36, 55, 0.8);
+        }
+        .submission-section .link-btn:hover {
+            background: rgba(85, 70, 180, 0.8);
+        }
         .music-player {
             background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px);
             border-radius: 1.8rem; padding: 1rem 1.2rem 1.2rem;
@@ -422,6 +449,17 @@
                         <i class="fas fa-user-secret"></i><span>匿名</span>
                     </a>
 
+                    <!-- 投稿專區 -->
+                    <div class="submission-section">
+                        <div class="submission-title">📝 投稿專區</div>
+                        <a href="https://ngl.link/www278278a?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRzdgR39oFleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAad1QHgTFR0yQpY9qU7hXsEEkMnMy00dPx05wETCkD6MYZziI1NdfSYkonQisw_aem_YRlYAVt9TJrgoe9I48i-OQ" target="_blank" rel="noopener noreferrer" class="link-btn">
+                            <i class="fas fa-user-secret"></i><span>匿名投稿</span>
+                        </a>
+                        <a href="https://lovedader.github.io/dader/" target="_blank" rel="noopener noreferrer" class="link-btn">
+                            <i class="fas fa-heart"></i><span>情感語錄投稿</span>
+                        </a>
+                    </div>
+
                     <a href="https://mehyc.github.io/reserve/" target="_blank" rel="noopener noreferrer" class="link-btn">
                         <i class="fas fa-calendar-check"></i><span>預約系統</span>
                     </a>
@@ -567,11 +605,9 @@
             db.ref('content/profile').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
-                    // 預設順序 (如果 Firebase 沒有儲存自訂順序)
                     const defaultOrder = ['location', 'education', 'certificate', 'license', 'year', 'birthday', 'age', 'relationship', 'zodiac', 'blood'];
                     const order = data.order || defaultOrder;
 
-                    // 處理駕照顯示邏輯 (動態生成字串)
                     let licenseStr = '';
                     if (data.licenseMoto && data.licenseCar) {
                         licenseStr = '機車、汽車';
@@ -581,12 +617,10 @@
                         licenseStr = '汽車';
                     }
 
-                    // 欄位資料對應表
                     const fieldData = {
                         location: { label: '📍 哪裡人：', value: data.location || '' },
                         education: { label: '🎓 學歷：', value: data.education || '' },
                         certificate: { label: '📜 證照：', value: data.certificate || '丙級電腦軟體應用' },
-                        // 如果沒有駕照 (licenseStr 為空)，則該欄位不顯示
                         license: licenseStr ? { label: '🚗 駕照：', value: licenseStr } : null,
                         year: { label: '📅 幾年：', value: data.year || '' },
                         birthday: { label: '🎂 生日：', value: data.birthday || '' },
@@ -596,16 +630,13 @@
                         blood: { label: '🩸 血型：', value: data.blood || '' }
                     };
 
-                    // 根據排序組合 HTML
                     let html = '';
                     order.forEach(key => {
-                        // 如果 fieldData[key] 存在才加入
                         if (fieldData[key]) {
                             html += `<span class="label">${fieldData[key].label}</span><span class="value">${fieldData[key].value}</span><br>`;
                         }
                     });
 
-                    // 移除最後多餘的 <br>
                     html = html.replace(/<br>$/, '');
 
                     document.getElementById('infoContent').innerHTML = html;
@@ -1053,21 +1084,31 @@
     };
 
     function bindButtons() {
-        document.querySelectorAll('a[href^="http"], a[href^="https://lin.ee"], a[href^="https://sites.google.com"], a[href^="https://youtube.com"], a[href^="https://www.tiktok.com"], a[href^="https://mehyc.github.io"]').forEach(link => {
+        document.querySelectorAll('a[href^="http"], a[href^="https://lin.ee"], a[href^="https://sites.google.com"], a[href^="https://youtube.com"], a[href^="https://www.tiktok.com"], a[href^="https://mehyc.github.io"], a[href^="https://lovedader.github.io"]').forEach(link => {
             if (!link.target) link.target = '_blank';
             let rel = link.rel || '';
             if (!rel.includes('noopener')) link.rel = rel + ' noopener noreferrer';
         });
         const btns = document.querySelectorAll('.link-btn');
+        // 索引 0: 匿名
         if (btns[0]) btns[0].addEventListener('click', () => showToast('📨 匿名提問箱 · 期待你的訊息'));
-        if (btns[1]) btns[1].addEventListener('click', () => showToast('📅 預約系統 · 立即預約'));
-        if (btns[2]) btns[2].addEventListener('click', () => showToast('💚 加入官方LINE · 即時聯繫'));
-        if (btns[3]) btns[3].addEventListener('click', () => showToast('👤 個人檔案 · 了解更多關於我'));
-        if (btns[4]) btns[4].addEventListener('click', () => showToast('🎬 前往 YouTube 頻道 · 觀看更多影片'));
-        if (btns[5]) btns[5].addEventListener('click', () => showToast('🎵 追蹤抖音 TikTok · 精彩短影音'));
+        // 索引 1: 匿名投稿
+        if (btns[1]) btns[1].addEventListener('click', () => showToast('📝 匿名投稿 · 歡迎分享'));
+        // 索引 2: 情感語錄投稿
+        if (btns[2]) btns[2].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
+        // 索引 3: 預約系統
+        if (btns[3]) btns[3].addEventListener('click', () => showToast('📅 預約系統 · 立即預約'));
+        // 索引 4: 官方LINE
+        if (btns[4]) btns[4].addEventListener('click', () => showToast('💚 加入官方LINE · 即時聯繫'));
+        // 索引 5: 個人檔案
+        if (btns[5]) btns[5].addEventListener('click', () => showToast('👤 個人檔案 · 了解更多關於我'));
+        // 索引 6: YouTube
+        if (btns[6]) btns[6].addEventListener('click', () => showToast('🎬 前往 YouTube 頻道 · 觀看更多影片'));
+        // 索引 7: TikTok
+        if (btns[7]) btns[7].addEventListener('click', () => showToast('🎵 追蹤抖音 TikTok · 精彩短影音'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（支援自訂排序與機車/汽車駕照狀態）');
+    console.log('✅ Chan Hyc 秘密基地已載入（含投稿專區）');
 </script>
 </body>
 </html>
