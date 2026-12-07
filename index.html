@@ -83,6 +83,133 @@
             border-radius: 2.5rem; padding: 1.8rem;
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
+
+        /* ========= 顶部 CD + 进度条 ========= */
+        .top-music-area {
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 0.6rem;
+        }
+        .cd-stage {
+            position: relative;
+            width: 110px; height: 110px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cd-disc {
+            position: relative;
+            width: 94px; height: 94px;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 50% 50%, #1a1e2e 0%, #10131e 30%, #0a0c14 55%, #1a1e2e 72%, #0a0c14 100%);
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.12),
+                0 0 0 3px rgba(0,0,0,0.55),
+                0 0 14px rgba(106, 90, 205, 0.35),
+                inset 0 0 22px rgba(0,0,0,0.9);
+            animation: spinCD 8s linear infinite;
+            animation-play-state: paused;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cd-disc.playing { animation-play-state: running; }
+        .cd-disc::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                rgba(255,255,255,0.06) 0deg,
+                rgba(255,255,255,0.0) 40deg,
+                rgba(255,255,255,0.14) 80deg,
+                rgba(255,255,255,0.0) 140deg,
+                rgba(255,255,255,0.08) 200deg,
+                rgba(255,255,255,0.0) 260deg,
+                rgba(255,255,255,0.12) 320deg,
+                rgba(255,255,255,0.06) 360deg
+            );
+        }
+        .cd-center {
+            position: relative; z-index: 2;
+            width: 38px; height: 38px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #6f5cf1, #3a2f8f 70%, #251d5e);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.6), 0 0 8px rgba(106,90,205,0.5);
+            border: 2px solid rgba(255,255,255,0.18);
+        }
+        .cd-center i {
+            font-size: 0.85rem; color: rgba(255,255,255,0.9);
+            text-shadow: 0 0 6px rgba(255,255,255,0.6);
+        }
+        .cd-center::after {
+            content: '';
+            position: absolute;
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #05060c;
+            box-shadow: inset 0 0 3px rgba(0,0,0,0.9);
+        }
+        @keyframes spinCD {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        /* 彩色音符声波 */
+        .music-notes {
+            position: absolute; inset: -8px;
+            pointer-events: none; z-index: 3;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .music-notes.active { opacity: 1; }
+        .music-notes i {
+            position: absolute;
+            font-size: 0.8rem;
+            color: #aa4eff;
+            opacity: 0;
+            text-shadow: 0 0 8px currentColor;
+        }
+        .music-notes.active i {
+            animation: noteFloat 1.8s ease-out infinite;
+        }
+        .music-notes i:nth-child(1) { left: 2%;  top: 20%; color: #ff5fa2; animation-delay: 0s;   }
+        .music-notes i:nth-child(2) { left: 86%; top: 12%; color: #4ecdc4; animation-delay: 0.3s; }
+        .music-notes i:nth-child(3) { left: 10%; top: 70%; color: #ffd166; animation-delay: 0.6s; }
+        .music-notes i:nth-child(4) { left: 82%; top: 64%; color: #a78bfa; animation-delay: 0.9s; }
+        .music-notes i:nth-child(5) { left: 44%; top: -8%; color: #6ee7ff; animation-delay: 0.45s;}
+        .music-notes i:nth-child(6) { left: 46%; top: 88%; color: #ff8fab; animation-delay: 1.2s; }
+        @keyframes noteFloat {
+            0%   { opacity: 0; transform: translateY(4px) scale(0.7) rotate(-10deg); }
+            20%  { opacity: 1; transform: translateY(-3px) scale(1.1) rotate(8deg); }
+            55%  { opacity: 0.9; transform: translateY(-10px) scale(1.0) rotate(-6deg); }
+            100% { opacity: 0; transform: translateY(-20px) scale(0.8) rotate(10deg); }
+        }
+        /* 顶部进度条 */
+        .top-progress {
+            display: flex; align-items: center; gap: 8px;
+            width: 100%; margin-top: 0.35rem;
+        }
+        .top-progress .time-label {
+            font-size: 0.6rem; color: #8e93b0;
+            font-family: monospace; min-width: 30px; text-align: center;
+        }
+        .progress-bar {
+            flex: 1; -webkit-appearance: none; appearance: none;
+            height: 5px; border-radius: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            outline: none; cursor: pointer;
+        }
+        .progress-bar::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 13px; height: 13px; border-radius: 50%;
+            background: linear-gradient(135deg, #6f5cf1, #aa4eff);
+            cursor: pointer; box-shadow: 0 0 8px rgba(106, 90, 205, 0.6);
+        }
+        .progress-bar::-moz-range-thumb {
+            width: 13px; height: 13px; border-radius: 50%;
+            background: linear-gradient(135deg, #6f5cf1, #aa4eff);
+            cursor: pointer; border: none;
+            box-shadow: 0 0 8px rgba(106, 90, 205, 0.6);
+        }
+        .music-info {
+            text-align: center; font-size: 0.68rem;
+            color: #8e93b0; margin-top: 0.35rem;
+        }
+
         .name {
             font-size: 2rem; font-weight: 700; text-align: center;
             background: linear-gradient(115deg, #FFF, #cdc7ff);
@@ -118,14 +245,14 @@
         .info-btn i, .cancer-btn i, .motto-btn i, .submission-main-btn i {
             font-size: 1.3rem; color: #b7adff;
         }
-        .info-overlay, .cancer-overlay, .motto-overlay, .submission-overlay {
+        .info-overlay, .cancer-overlay, .motto-overlay, .submission-overlay, .music-ctrl-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px);
             z-index: 2000; display: none; align-items: center; justify-content: center;
             padding: 1.5rem;
         }
-        .info-overlay.active, .cancer-overlay.active, .motto-overlay.active, .submission-overlay.active { display: flex; }
-        .info-card, .motto-card, .submission-card {
+        .info-overlay.active, .cancer-overlay.active, .motto-overlay.active, .submission-overlay.active, .music-ctrl-overlay.active { display: flex; }
+        .info-card, .motto-card, .submission-card, .music-ctrl-card {
             background: rgba(18, 22, 35, 0.95); backdrop-filter: blur(20px);
             border-radius: 2.5rem; padding: 2rem 2rem 2.2rem;
             width: 100%; border: 1px solid rgba(255, 255, 255, 0.15);
@@ -135,6 +262,7 @@
         .info-card { max-width: 400px; }
         .motto-card { max-width: 420px; }
         .submission-card { max-width: 400px; }
+        .music-ctrl-card { max-width: 360px; }
         .cancer-card {
             background: rgba(18, 22, 35, 0.95); backdrop-filter: blur(20px);
             border-radius: 2.5rem; padding: 2rem 2rem 2.2rem;
@@ -155,7 +283,7 @@
         .cancer-card .close-btn {
             position: sticky; top: 0; float: right; z-index: 10;
         }
-        .info-title, .motto-title, .cancer-title, .submission-title-modal {
+        .info-title, .motto-title, .cancer-title, .submission-title-modal, .music-ctrl-title {
             font-size: 1.2rem; font-weight: 600; color: #cdc7ff;
             margin-bottom: 1.2rem; text-align: center; letter-spacing: 1px;
         }
@@ -188,7 +316,6 @@
             background: rgba(85, 70, 180, 0.7);
             transform: scale(1.02);
         }
-        /* 投稿弹窗内的选项按钮 */
         .submission-options {
             display: flex;
             flex-direction: column;
@@ -202,198 +329,101 @@
         .submission-options .link-btn:hover {
             background: rgba(85, 70, 180, 0.8);
         }
-        /* ========= CD 型音乐播放器 ========= */
-        .music-player {
-            background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px);
-            border-radius: 1.8rem; padding: 1.2rem 1.2rem 1.2rem;
-            margin-top: 1.2rem; border: 1px solid rgba(255, 255, 255, 0.1);
+
+        /* ========= 右侧悬浮音乐控制按钮 ========= */
+        .floating-music-btn {
+            position: fixed;
+            right: 16px;
+            bottom: 50%;
+            transform: translateY(50%);
+            width: 54px; height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6f5cf1, #aa4eff);
+            border: none;
+            color: #fff;
+            font-size: 1.35rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(106, 90, 205, 0.5);
+            z-index: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .floating-music-btn:hover {
+            transform: translateY(50%) scale(1.08);
+            box-shadow: 0 8px 26px rgba(106, 90, 205, 0.7);
+        }
+        .floating-music-btn.playing i {
+            animation: pulseMusic 1.2s ease-in-out infinite;
+        }
+        @keyframes pulseMusic {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* ========= 音乐控制弹窗内容 ========= */
+        .music-ctrl-body {
             display: flex; flex-direction: column; align-items: center;
+            gap: 1.1rem;
         }
-        .music-title {
-            font-size: 0.9rem; font-weight: 600; color: #cdc7ff;
-            text-align: center; margin-bottom: 0.8rem; letter-spacing: 0.5px;
+        .music-ctrl-now {
+            text-align: center; font-size: 0.8rem; color: #b4b7d6;
+            line-height: 1.5;
         }
-        /* CD 圆盘区域 */
-        .cd-stage {
-            position: relative;
-            width: 170px; height: 170px;
+        .music-ctrl-controls {
             display: flex; align-items: center; justify-content: center;
-            margin: 0.2rem 0 0.8rem;
+            gap: 1.4rem;
         }
-        /* 旋转 CD */
-        .cd-disc {
-            position: relative;
-            width: 140px; height: 140px;
-            border-radius: 50%;
-            background:
-                radial-gradient(circle at 50% 50%, #1a1e2e 0%, #10131e 30%, #0a0c14 55%, #1a1e2e 72%, #0a0c14 100%);
-            box-shadow:
-                0 0 0 1px rgba(255,255,255,0.12),
-                0 0 0 4px rgba(0,0,0,0.55),
-                0 0 18px rgba(106, 90, 205, 0.35),
-                inset 0 0 30px rgba(0,0,0,0.9);
-            animation: spinCD 8s linear infinite;
-            animation-play-state: paused;
-            display: flex; align-items: center; justify-content: center;
+        .music-ctrl-controls button {
+            background: rgba(25, 30, 45, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #F1F3FF; width: 48px; height: 48px;
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.1rem; cursor: pointer; transition: 0.25s;
         }
-        .cd-disc.playing { animation-play-state: running; }
-        /* CD 光盘反光纹理 */
-        .cd-disc::before {
-            content: '';
-            position: absolute; inset: 0;
-            border-radius: 50%;
-            background: conic-gradient(
-                from 0deg,
-                rgba(255,255,255,0.06) 0deg,
-                rgba(255,255,255,0.0) 40deg,
-                rgba(255,255,255,0.14) 80deg,
-                rgba(255,255,255,0.0) 140deg,
-                rgba(255,255,255,0.08) 200deg,
-                rgba(255,255,255,0.0) 260deg,
-                rgba(255,255,255,0.12) 320deg,
-                rgba(255,255,255,0.06) 360deg
-            );
+        .music-ctrl-controls button:hover {
+            background: rgba(85, 70, 180, 0.8);
+            transform: scale(1.05);
         }
-        /* 中心标签 */
-        .cd-center {
-            position: relative; z-index: 2;
-            width: 52px; height: 52px; border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #6f5cf1, #3a2f8f 70%, #251d5e);
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: inset 0 0 8px rgba(0,0,0,0.6), 0 0 10px rgba(106,90,205,0.5);
-            border: 2px solid rgba(255,255,255,0.18);
+        .music-ctrl-controls .play-btn {
+            width: 60px; height: 60px; font-size: 1.4rem;
+            background: linear-gradient(135deg, #6f5cf1, #aa4eff);
+            border: none; box-shadow: 0 4px 15px rgba(106, 90, 205, 0.4);
         }
-        .cd-center i {
-            font-size: 1.2rem; color: rgba(255,255,255,0.9);
-            text-shadow: 0 0 6px rgba(255,255,255,0.6);
+        .music-ctrl-volume {
+            width: 100%;
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(0,0,0,0.25);
+            padding: 0.7rem 1rem;
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.08);
         }
-        /* 中心孔 */
-        .cd-center::after {
-            content: '';
-            position: absolute;
-            width: 8px; height: 8px; border-radius: 50%;
-            background: #05060c;
-            box-shadow: inset 0 0 3px rgba(0,0,0,0.9);
+        .music-ctrl-volume i {
+            color: #b7adff; font-size: 0.95rem; min-width: 18px; text-align: center;
         }
-        @keyframes spinCD {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        /* 彩色音符声波 */
-        .music-notes {
-            position: absolute; inset: -8px;
-            pointer-events: none; z-index: 3;
-            opacity: 0; transition: opacity 0.4s ease;
-        }
-        .music-notes.active { opacity: 1; }
-        .music-notes i {
-            position: absolute;
-            font-size: 1rem;
-            color: #aa4eff;
-            opacity: 0;
-            text-shadow: 0 0 8px currentColor;
-        }
-        .music-notes.active i {
-            animation: noteFloat 1.8s ease-out infinite;
-        }
-        /* 四散方向 + 彩色 */
-        .music-notes i:nth-child(1) { left: 4%;  top: 20%; color: #ff5fa2; animation-delay: 0s;   }
-        .music-notes i:nth-child(2) { left: 88%; top: 14%; color: #4ecdc4; animation-delay: 0.3s; }
-        .music-notes i:nth-child(3) { left: 12%; top: 72%; color: #ffd166; animation-delay: 0.6s; }
-        .music-notes i:nth-child(4) { left: 84%; top: 66%; color: #a78bfa; animation-delay: 0.9s; }
-        .music-notes i:nth-child(5) { left: 46%; top: -4%; color: #6ee7ff; animation-delay: 0.45s;}
-        .music-notes i:nth-child(6) { left: 48%; top: 90%; color: #ff8fab; animation-delay: 1.2s; }
-        @keyframes noteFloat {
-            0%   { opacity: 0; transform: translateY(6px) scale(0.7) rotate(-10deg); }
-            20%  { opacity: 1; transform: translateY(-4px) scale(1.1) rotate(8deg); }
-            55%  { opacity: 0.9; transform: translateY(-14px) scale(1.0) rotate(-6deg); }
-            100% { opacity: 0; transform: translateY(-26px) scale(0.8) rotate(10deg); }
-        }
-        /* 进度条区域 */
-        .progress-section {
-            display: flex; align-items: center; gap: 8px;
-            margin-bottom: 0.8rem; width: 100%;
-        }
-        .progress-section .time-label {
-            font-size: 0.65rem; color: #8e93b0;
-            font-family: monospace; min-width: 32px; text-align: center;
-        }
-        .progress-bar {
+        .volume-horizontal {
             flex: 1; -webkit-appearance: none; appearance: none;
             height: 5px; border-radius: 5px;
             background: rgba(255, 255, 255, 0.15);
             outline: none; cursor: pointer;
         }
-        .progress-bar::-webkit-slider-thumb {
+        .volume-horizontal::-webkit-slider-thumb {
             -webkit-appearance: none; appearance: none;
             width: 14px; height: 14px; border-radius: 50%;
             background: linear-gradient(135deg, #6f5cf1, #aa4eff);
             cursor: pointer; box-shadow: 0 0 8px rgba(106, 90, 205, 0.6);
         }
-        .progress-bar::-moz-range-thumb {
-            width: 14px; height: 14px; border-radius: 50%;
-            background: linear-gradient(135deg, #6f5cf1, #aa4eff);
-            cursor: pointer; border: none;
-            box-shadow: 0 0 8px rgba(106, 90, 205, 0.6);
-        }
-        .music-main-row {
-            display: flex; align-items: center; justify-content: center;
-            gap: 1.2rem; margin-bottom: 0.5rem;
-        }
-        .music-controls {
-            display: flex; align-items: center; justify-content: center;
-            gap: 0.8rem;
-        }
-        .music-controls button {
-            background: rgba(25, 30, 45, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #F1F3FF; width: 42px; height: 42px;
-            border-radius: 50%; display: flex;
-            align-items: center; justify-content: center;
-            font-size: 1rem; cursor: pointer; transition: 0.25s;
-        }
-        .music-controls button:hover {
-            background: rgba(85, 70, 180, 0.8);
-            transform: scale(1.05);
-        }
-        .music-controls .play-btn {
-            width: 52px; height: 52px; font-size: 1.3rem;
-            background: linear-gradient(135deg, #6f5cf1, #aa4eff);
-            border: none; box-shadow: 0 4px 15px rgba(106, 90, 205, 0.4);
-        }
-        .volume-vertical-wrapper {
-            display: flex; flex-direction: column;
-            align-items: center; gap: 4px;
-        }
-        .volume-vertical-wrapper .vol-icon {
-            color: #b7adff; font-size: 0.85rem;
-        }
-        .volume-vertical {
-            -webkit-appearance: none; appearance: none;
-            width: 5px; height: 70px; border-radius: 5px;
-            background: rgba(255, 255, 255, 0.15);
-            outline: none; cursor: pointer;
-            writing-mode: vertical-lr; direction: rtl;
-        }
-        .volume-vertical::-webkit-slider-thumb {
-            -webkit-appearance: none; appearance: none;
-            width: 14px; height: 14px; border-radius: 50%;
-            background: linear-gradient(135deg, #6f5cf1, #aa4eff);
-            cursor: pointer; box-shadow: 0 0 8px rgba(106, 90, 205, 0.6);
-        }
-        .volume-vertical::-moz-range-thumb {
+        .volume-horizontal::-moz-range-thumb {
             width: 14px; height: 14px; border-radius: 50%;
             background: linear-gradient(135deg, #6f5cf1, #aa4eff);
             cursor: pointer; border: none;
             box-shadow: 0 0 8px rgba(106, 90, 205, 0.6);
         }
         .volume-value-small {
-            font-size: 0.6rem; color: #9f9fcf; font-family: monospace;
+            font-size: 0.65rem; color: #9f9fcf; font-family: monospace;
+            min-width: 34px; text-align: right;
         }
-        .music-info {
-            text-align: center; font-size: 0.7rem;
-            color: #8e93b0; margin-top: 0.5rem;
-        }
+
         .countdown-container {
             background: rgba(0, 0, 0, 0.25); backdrop-filter: blur(4px);
             border-radius: 60px; padding: 0.8rem 1.2rem;
@@ -421,7 +451,7 @@
             font-size: 0.95rem; letter-spacing: 1px; color: #b4b7d6; margin-top: 2px;
         }
         .countdown-hint {
-            font-size: 0.55rem; color: #6a6f8a; margin-top: 4px;
+            font-size: 0.55px; color: #6a6f8a; margin-top: 4px;
         }
         .countdown-hint i { font-size: 0.5rem; margin-right: 3px; }
         .fixed-footer {
@@ -484,13 +514,14 @@
             .time-display { font-size: 0.75rem; padding: 0.4rem 0.8rem; }
             .countdown-main { font-size: 1.4rem; }
             .countdown-sub { font-size: 0.8rem; }
-            .music-controls button { width: 36px; height: 36px; font-size: 0.85rem; }
-            .music-controls .play-btn { width: 46px; height: 46px; font-size: 1.1rem; }
-            .volume-vertical { height: 55px; }
-            .cd-stage { width: 150px; height: 150px; }
-            .cd-disc { width: 124px; height: 124px; }
-            .cd-center { width: 46px; height: 46px; }
-            .music-notes i { font-size: 0.85rem; }
+            .cd-stage { width: 96px; height: 96px; }
+            .cd-disc { width: 82px; height: 82px; }
+            .cd-center { width: 32px; height: 32px; }
+            .cd-center i { font-size: 0.72rem; }
+            .music-notes i { font-size: 0.7rem; }
+            .floating-music-btn { width: 48px; height: 48px; font-size: 1.2rem; right: 12px; }
+            .music-ctrl-controls button { width: 42px; height: 42px; font-size: 0.95rem; }
+            .music-ctrl-controls .play-btn { width: 54px; height: 54px; font-size: 1.2rem; }
         }
     </style>
 </head>
@@ -517,6 +548,33 @@
     <div class="main-content">
         <div class="container">
             <div class="profile-card">
+
+                <!-- ========= 顶部 CD + 进度条 ========= -->
+                <div class="top-music-area">
+                    <div class="cd-stage">
+                        <div class="cd-disc" id="cdDisc">
+                            <div class="cd-center">
+                                <i class="fas fa-music"></i>
+                            </div>
+                        </div>
+                        <div class="music-notes" id="musicNotes">
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                        </div>
+                    </div>
+
+                    <div class="top-progress">
+                        <span class="time-label" id="currentTimeLabel">0:00</span>
+                        <input type="range" class="progress-bar" id="progressBar" min="0" max="100" value="0" step="0.1">
+                        <span class="time-label" id="durationLabel">0:00</span>
+                    </div>
+                    <div class="music-info" id="musicInfo">載入中...</div>
+                </div>
+
                 <div class="name">chan hyc</div>
                 <div class="time-display" id="liveDateTime">-- 年 -- 月 -- 日 -- : -- : -- 星期-</div>
 
@@ -562,49 +620,6 @@
                     </a>
                 </div>
 
-                <!-- ========= CD 型音乐播放器 ========= -->
-                <div class="music-player">
-                    <div class="music-title">🎵 音樂播放器</div>
-
-                    <div class="cd-stage">
-                        <div class="cd-disc" id="cdDisc">
-                            <div class="cd-center">
-                                <i class="fas fa-music"></i>
-                            </div>
-                        </div>
-                        <div class="music-notes" id="musicNotes">
-                            <i class="fas fa-music"></i>
-                            <i class="fas fa-music"></i>
-                            <i class="fas fa-music"></i>
-                            <i class="fas fa-music"></i>
-                            <i class="fas fa-music"></i>
-                            <i class="fas fa-music"></i>
-                        </div>
-                    </div>
-
-                    <div class="progress-section">
-                        <span class="time-label" id="currentTimeLabel">0:00</span>
-                        <input type="range" class="progress-bar" id="progressBar" min="0" max="100" value="0" step="0.1">
-                        <span class="time-label" id="durationLabel">0:00</span>
-                    </div>
-
-                    <div class="music-main-row">
-                        <div class="music-controls">
-                            <button id="prevBtn" title="上一首"><i class="fas fa-backward"></i></button>
-                            <button id="playPauseBtn" class="play-btn" title="播放/暫停"><i class="fas fa-play" id="playIcon"></i></button>
-                            <button id="nextBtn" title="下一首"><i class="fas fa-forward"></i></button>
-                        </div>
-
-                        <div class="volume-vertical-wrapper">
-                            <i class="fas fa-volume-up vol-icon" id="volIconTop"></i>
-                            <input type="range" class="volume-vertical" id="volumeVertical" min="0" max="100" value="70">
-                            <span class="volume-value-small" id="volumeValueSmall">70%</span>
-                        </div>
-                    </div>
-
-                    <div class="music-info" id="musicInfo">載入中...</div>
-                </div>
-
             </div>
         </div>
     </div>
@@ -620,13 +635,17 @@
     <div id="toastMsg" class="toast-msg">✨ 操作成功</div>
 </div>
 
+<!-- 右側悬浮音乐控制按钮 -->
+<button class="floating-music-btn" id="floatingMusicBtn" title="音樂控制">
+    <i class="fas fa-music" id="floatingMusicIcon"></i>
+</button>
+
 <!-- 個人資料彈窗 -->
 <div class="info-overlay" id="infoOverlay">
     <div class="info-card">
         <button class="close-btn" id="infoCloseBtn">&times;</button>
         <div class="info-title">👤 個 人 資 料</div>
         <div class="info-content" id="infoContent">
-            <!-- 內容由 JavaScript 動態載入並排序 -->
         </div>
     </div>
 </div>
@@ -637,7 +656,6 @@
         <button class="close-btn" id="cancerCloseBtn">&times;</button>
         <div class="cancer-title">♋ 巨 蟹 座</div>
         <div class="cancer-content" id="cancerContent">
-            <!-- 內容由 JavaScript 載入 -->
         </div>
     </div>
 </div>
@@ -648,7 +666,6 @@
         <button class="close-btn" id="mottoCloseBtn">&times;</button>
         <div class="motto-title">📜 座 右 銘</div>
         <div class="motto-content" id="mottoContent">
-            <!-- 內容由 JavaScript 載入 -->
         </div>
     </div>
 </div>
@@ -665,6 +682,29 @@
             <a href="https://lovedader.github.io/dader/" target="_blank" rel="noopener noreferrer" class="link-btn">
                 <i class="fas fa-heart"></i><span>情感語錄投稿</span>
             </a>
+        </div>
+    </div>
+</div>
+
+<!-- 音乐控制弹窗 -->
+<div class="music-ctrl-overlay" id="musicCtrlOverlay">
+    <div class="music-ctrl-card">
+        <button class="close-btn" id="musicCtrlCloseBtn">&times;</button>
+        <div class="music-ctrl-title">🎵 音 樂 控 制</div>
+        <div class="music-ctrl-body">
+            <div class="music-ctrl-now" id="musicCtrlNow">載入中...</div>
+
+            <div class="music-ctrl-controls">
+                <button id="ctrlPrevBtn" title="上一首"><i class="fas fa-backward"></i></button>
+                <button id="ctrlPlayPauseBtn" class="play-btn" title="播放/暫停"><i class="fas fa-play" id="ctrlPlayIcon"></i></button>
+                <button id="ctrlNextBtn" title="下一首"><i class="fas fa-forward"></i></button>
+            </div>
+
+            <div class="music-ctrl-volume">
+                <i class="fas fa-volume-up" id="volIconTop"></i>
+                <input type="range" class="volume-horizontal" id="volumeHorizontal" min="0" max="100" value="70">
+                <span class="volume-value-small" id="volumeValueSmall">70%</span>
+            </div>
         </div>
     </div>
 </div>
@@ -705,13 +745,11 @@
             }
             const db = firebase.database();
 
-            // 載入座右銘
             db.ref('content/motto').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) document.getElementById('mottoContent').textContent = data;
             });
 
-            // 載入個人資料 (支援自訂排序與機車/汽車駕照狀態)
             db.ref('content/profile').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
@@ -753,7 +791,6 @@
                 }
             });
 
-            // 載入巨蟹座
             db.ref('content/cancer').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) document.getElementById('cancerContent').textContent = data;
@@ -766,22 +803,25 @@
     }
 
     // ============================================================
-    // 🎵 音樂播放系統（自動偵測存在的 MP3）
+    // 🎵 音樂播放系統
     // ============================================================
     const audio = document.getElementById('audioPlayer');
-    const playPauseBtn = document.getElementById('playPauseBtn');
-    const playIcon = document.getElementById('playIcon');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const volumeVertical = document.getElementById('volumeVertical');
+    const playPauseBtn = document.getElementById('ctrlPlayPauseBtn');
+    const playIcon = document.getElementById('ctrlPlayIcon');
+    const prevBtn = document.getElementById('ctrlPrevBtn');
+    const nextBtn = document.getElementById('ctrlNextBtn');
+    const volumeHorizontal = document.getElementById('volumeHorizontal');
     const volumeValueSmall = document.getElementById('volumeValueSmall');
     const volIconTop = document.getElementById('volIconTop');
     const musicInfo = document.getElementById('musicInfo');
+    const musicCtrlNow = document.getElementById('musicCtrlNow');
     const progressBar = document.getElementById('progressBar');
     const currentTimeLabel = document.getElementById('currentTimeLabel');
     const durationLabel = document.getElementById('durationLabel');
     const cdDisc = document.getElementById('cdDisc');
     const musicNotes = document.getElementById('musicNotes');
+    const floatingMusicBtn = document.getElementById('floatingMusicBtn');
+    const floatingMusicIcon = document.getElementById('floatingMusicIcon');
 
     let playlist = [];
     let currentIndex = 0;
@@ -807,6 +847,7 @@
 
     async function scanMusicFiles() {
         musicInfo.innerText = '🔍 掃描音樂檔案中...';
+        musicCtrlNow.innerText = '🔍 掃描音樂檔案中...';
         const found = [];
         const checks = [];
 
@@ -828,6 +869,7 @@
 
         if (playlist.length === 0) {
             musicInfo.innerText = '⚠️ 找不到任何音樂檔案';
+            musicCtrlNow.innerText = '⚠️ 找不到任何音樂檔案';
             showToast('⚠️ 找不到任何 MP3 檔案');
             return;
         }
@@ -842,21 +884,33 @@
         currentIndex = index;
         audio.src = playlist[index].src;
         audio.load();
-        musicInfo.innerText = `第 ${index + 1} / ${playlist.length} 首 · ${playlist[index].title}`;
+        const infoText = `第 ${index + 1} / ${playlist.length} 首 · ${playlist[index].title}`;
+        musicInfo.innerText = infoText;
+        musicCtrlNow.innerText = infoText;
         progressBar.value = 0;
         currentTimeLabel.innerText = '0:00';
         durationLabel.innerText = '0:00';
     }
 
-    // 同步 CD 旋转与音符动画状态
     function setPlayVisualState(playing) {
         if (playing) {
             cdDisc.classList.add('playing');
             musicNotes.classList.add('active');
+            floatingMusicBtn.classList.add('playing');
+            floatingMusicIcon.className = 'fas fa-music';
         } else {
             cdDisc.classList.remove('playing');
             musicNotes.classList.remove('active');
+            floatingMusicBtn.classList.remove('playing');
+            floatingMusicIcon.className = 'fas fa-music';
         }
+    }
+
+    function syncPlayIcons(playing) {
+        const iconClass = playing ? 'fas fa-pause' : 'fas fa-play';
+        playIcon.className = iconClass;
+        // 同步悬浮按钮图标（若希望悬浮按钮也显示暂停，可取消下一行注释）
+        // floatingMusicIcon.className = playing ? 'fas fa-pause' : 'fas fa-music';
     }
 
     function playAudio() {
@@ -866,7 +920,7 @@
         }
         audio.play().then(() => {
             isPlaying = true;
-            playIcon.className = 'fas fa-pause';
+            syncPlayIcons(true);
             setPlayVisualState(true);
         }).catch(err => {
             console.log('播放失敗:', err);
@@ -883,7 +937,7 @@
     function pauseAudio() {
         audio.pause();
         isPlaying = false;
-        playIcon.className = 'fas fa-play';
+        syncPlayIcons(false);
         setPlayVisualState(false);
     }
 
@@ -941,16 +995,16 @@
         playAudio();
     });
 
-    volumeVertical.addEventListener('input', (e) => {
+    volumeHorizontal.addEventListener('input', (e) => {
         const val = e.target.value;
         audio.volume = val / 100;
         volumeValueSmall.innerText = val + '%';
         if (val == 0) {
-            volIconTop.className = 'fas fa-volume-mute vol-icon';
+            volIconTop.className = 'fas fa-volume-mute';
         } else if (val < 50) {
-            volIconTop.className = 'fas fa-volume-down vol-icon';
+            volIconTop.className = 'fas fa-volume-down';
         } else {
-            volIconTop.className = 'fas fa-volume-up vol-icon';
+            volIconTop.className = 'fas fa-volume-up';
         }
     });
 
@@ -965,7 +1019,6 @@
         }
     }
 
-    // 修改：欢迎语音不再报音乐数量
     function speakWelcome() {
         if (!('speechSynthesis' in window)) return;
         if (welcomeSpoken) return;
@@ -1091,6 +1144,25 @@
     submissionOverlay.addEventListener('click', (e) => {
         if (e.target === submissionOverlay) {
             submissionOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+
+    // 音乐控制弹窗（右侧悬浮按钮）
+    const musicCtrlOverlay = document.getElementById('musicCtrlOverlay');
+    const musicCtrlCloseBtn = document.getElementById('musicCtrlCloseBtn');
+
+    floatingMusicBtn.addEventListener('click', () => {
+        musicCtrlOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+    musicCtrlCloseBtn.addEventListener('click', () => {
+        musicCtrlOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+    musicCtrlOverlay.addEventListener('click', (e) => {
+        if (e.target === musicCtrlOverlay) {
+            musicCtrlOverlay.classList.remove('active');
             document.body.style.overflow = '';
         }
     });
@@ -1233,23 +1305,16 @@
             if (!rel.includes('noopener')) link.rel = rel + ' noopener noreferrer';
         });
         const btns = document.querySelectorAll('.link-btn');
-        // 索引 0: 預約系統
         if (btns[0]) btns[0].addEventListener('click', () => showToast('📅 預約系統 · 立即預約'));
-        // 索引 1: 官方LINE
         if (btns[1]) btns[1].addEventListener('click', () => showToast('💚 加入官方LINE · 即時聯繫'));
-        // 索引 2: 個人檔案
         if (btns[2]) btns[2].addEventListener('click', () => showToast('👤 個人檔案 · 了解更多關於我'));
-        // 索引 3: YouTube
         if (btns[3]) btns[3].addEventListener('click', () => showToast('🎬 前往 YouTube 頻道 · 觀看更多影片'));
-        // 索引 4: TikTok
         if (btns[4]) btns[4].addEventListener('click', () => showToast('🎵 追蹤抖音 TikTok · 精彩短影音'));
-        // 索引 5: 匿名投稿（弹窗内）
         if (btns[5]) btns[5].addEventListener('click', () => showToast('📨 匿名投稿 · 期待你的訊息'));
-        // 索引 6: 情感語錄投稿（弹窗内）
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（CD 型播放器 + 彩色音符動畫）');
+    console.log('✅ Chan Hyc 秘密基地已載入（CD + 進度條 + 右側懸浮音樂控制彈窗）');
 </script>
 </body>
 </html>
