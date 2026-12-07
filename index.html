@@ -202,17 +202,117 @@
         .submission-options .link-btn:hover {
             background: rgba(85, 70, 180, 0.8);
         }
+        /* ========= CD 型音乐播放器 ========= */
         .music-player {
             background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px);
-            border-radius: 1.8rem; padding: 1rem 1.2rem 1.2rem;
+            border-radius: 1.8rem; padding: 1.2rem 1.2rem 1.2rem;
             margin-top: 1.2rem; border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex; flex-direction: column; align-items: center;
         }
         .music-title {
             font-size: 0.9rem; font-weight: 600; color: #cdc7ff;
             text-align: center; margin-bottom: 0.8rem; letter-spacing: 0.5px;
         }
+        /* CD 圆盘区域 */
+        .cd-stage {
+            position: relative;
+            width: 170px; height: 170px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0.2rem 0 0.8rem;
+        }
+        /* 旋转 CD */
+        .cd-disc {
+            position: relative;
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 50% 50%, #1a1e2e 0%, #10131e 30%, #0a0c14 55%, #1a1e2e 72%, #0a0c14 100%);
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.12),
+                0 0 0 4px rgba(0,0,0,0.55),
+                0 0 18px rgba(106, 90, 205, 0.35),
+                inset 0 0 30px rgba(0,0,0,0.9);
+            animation: spinCD 8s linear infinite;
+            animation-play-state: paused;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cd-disc.playing { animation-play-state: running; }
+        /* CD 光盘反光纹理 */
+        .cd-disc::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                rgba(255,255,255,0.06) 0deg,
+                rgba(255,255,255,0.0) 40deg,
+                rgba(255,255,255,0.14) 80deg,
+                rgba(255,255,255,0.0) 140deg,
+                rgba(255,255,255,0.08) 200deg,
+                rgba(255,255,255,0.0) 260deg,
+                rgba(255,255,255,0.12) 320deg,
+                rgba(255,255,255,0.06) 360deg
+            );
+        }
+        /* 中心标签 */
+        .cd-center {
+            position: relative; z-index: 2;
+            width: 52px; height: 52px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #6f5cf1, #3a2f8f 70%, #251d5e);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.6), 0 0 10px rgba(106,90,205,0.5);
+            border: 2px solid rgba(255,255,255,0.18);
+        }
+        .cd-center i {
+            font-size: 1.2rem; color: rgba(255,255,255,0.9);
+            text-shadow: 0 0 6px rgba(255,255,255,0.6);
+        }
+        /* 中心孔 */
+        .cd-center::after {
+            content: '';
+            position: absolute;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #05060c;
+            box-shadow: inset 0 0 3px rgba(0,0,0,0.9);
+        }
+        @keyframes spinCD {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        /* 彩色音符声波 */
+        .music-notes {
+            position: absolute; inset: -8px;
+            pointer-events: none; z-index: 3;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .music-notes.active { opacity: 1; }
+        .music-notes i {
+            position: absolute;
+            font-size: 1rem;
+            color: #aa4eff;
+            opacity: 0;
+            text-shadow: 0 0 8px currentColor;
+        }
+        .music-notes.active i {
+            animation: noteFloat 1.8s ease-out infinite;
+        }
+        /* 四散方向 + 彩色 */
+        .music-notes i:nth-child(1) { left: 4%;  top: 20%; color: #ff5fa2; animation-delay: 0s;   }
+        .music-notes i:nth-child(2) { left: 88%; top: 14%; color: #4ecdc4; animation-delay: 0.3s; }
+        .music-notes i:nth-child(3) { left: 12%; top: 72%; color: #ffd166; animation-delay: 0.6s; }
+        .music-notes i:nth-child(4) { left: 84%; top: 66%; color: #a78bfa; animation-delay: 0.9s; }
+        .music-notes i:nth-child(5) { left: 46%; top: -4%; color: #6ee7ff; animation-delay: 0.45s;}
+        .music-notes i:nth-child(6) { left: 48%; top: 90%; color: #ff8fab; animation-delay: 1.2s; }
+        @keyframes noteFloat {
+            0%   { opacity: 0; transform: translateY(6px) scale(0.7) rotate(-10deg); }
+            20%  { opacity: 1; transform: translateY(-4px) scale(1.1) rotate(8deg); }
+            55%  { opacity: 0.9; transform: translateY(-14px) scale(1.0) rotate(-6deg); }
+            100% { opacity: 0; transform: translateY(-26px) scale(0.8) rotate(10deg); }
+        }
+        /* 进度条区域 */
         .progress-section {
-            display: flex; align-items: center; gap: 8px; margin-bottom: 0.8rem;
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 0.8rem; width: 100%;
         }
         .progress-section .time-label {
             font-size: 0.65rem; color: #8e93b0;
@@ -387,6 +487,10 @@
             .music-controls button { width: 36px; height: 36px; font-size: 0.85rem; }
             .music-controls .play-btn { width: 46px; height: 46px; font-size: 1.1rem; }
             .volume-vertical { height: 55px; }
+            .cd-stage { width: 150px; height: 150px; }
+            .cd-disc { width: 124px; height: 124px; }
+            .cd-center { width: 46px; height: 46px; }
+            .music-notes i { font-size: 0.85rem; }
         }
     </style>
 </head>
@@ -458,8 +562,25 @@
                     </a>
                 </div>
 
+                <!-- ========= CD 型音乐播放器 ========= -->
                 <div class="music-player">
                     <div class="music-title">🎵 音樂播放器</div>
+
+                    <div class="cd-stage">
+                        <div class="cd-disc" id="cdDisc">
+                            <div class="cd-center">
+                                <i class="fas fa-music"></i>
+                            </div>
+                        </div>
+                        <div class="music-notes" id="musicNotes">
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                            <i class="fas fa-music"></i>
+                        </div>
+                    </div>
 
                     <div class="progress-section">
                         <span class="time-label" id="currentTimeLabel">0:00</span>
@@ -659,6 +780,8 @@
     const progressBar = document.getElementById('progressBar');
     const currentTimeLabel = document.getElementById('currentTimeLabel');
     const durationLabel = document.getElementById('durationLabel');
+    const cdDisc = document.getElementById('cdDisc');
+    const musicNotes = document.getElementById('musicNotes');
 
     let playlist = [];
     let currentIndex = 0;
@@ -725,6 +848,17 @@
         durationLabel.innerText = '0:00';
     }
 
+    // 同步 CD 旋转与音符动画状态
+    function setPlayVisualState(playing) {
+        if (playing) {
+            cdDisc.classList.add('playing');
+            musicNotes.classList.add('active');
+        } else {
+            cdDisc.classList.remove('playing');
+            musicNotes.classList.remove('active');
+        }
+    }
+
     function playAudio() {
         if (playlist.length === 0) {
             showToast('⚠️ 尚無可播放的音樂');
@@ -733,6 +867,7 @@
         audio.play().then(() => {
             isPlaying = true;
             playIcon.className = 'fas fa-pause';
+            setPlayVisualState(true);
         }).catch(err => {
             console.log('播放失敗:', err);
             if (err.name === 'NotSupportedError') {
@@ -749,6 +884,7 @@
         audio.pause();
         isPlaying = false;
         playIcon.className = 'fas fa-play';
+        setPlayVisualState(false);
     }
 
     playPauseBtn.addEventListener('click', () => {
@@ -829,16 +965,14 @@
         }
     }
 
+    // 修改：欢迎语音不再报音乐数量
     function speakWelcome() {
         if (!('speechSynthesis' in window)) return;
         if (welcomeSpoken) return;
         welcomeSpoken = true;
 
         setTimeout(() => {
-            const count = playlist.length > 0 ? playlist.length : 0;
-            const utterance = new SpeechSynthesisUtterance(
-                `歡迎使用 hyc 網頁音樂系統，音樂總共有 ${count} 首`
-            );
+            const utterance = new SpeechSynthesisUtterance('歡迎使用hyc網頁系統');
             utterance.lang = 'zh-TW';
             utterance.rate = 0.9;
             utterance.pitch = 1.1;
@@ -1115,7 +1249,7 @@
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（投稿專區已改為彈窗按鈕）');
+    console.log('✅ Chan Hyc 秘密基地已載入（CD 型播放器 + 彩色音符動畫）');
 </script>
 </body>
 </html>
