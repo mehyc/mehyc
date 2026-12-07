@@ -55,10 +55,6 @@
             background: linear-gradient(115deg, #FFF, #cdc7ff);
             background-clip: text; -webkit-background-clip: text; color: transparent;
         }
-        .welcome-sub {
-            font-size: 0.95rem; color: #cdd0f0; opacity: 0.85;
-            letter-spacing: 1px; display: block; margin-top: 10px;
-        }
         .main-wrapper { opacity: 0; transition: opacity 0.8s ease; }
         .main-wrapper.visible { opacity: 1; }
         /* ========= 跑马灯 ========= */
@@ -101,7 +97,7 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             width: fit-content; margin-left: auto; margin-right: auto;
         }
-        .info-btn, .cancer-btn, .motto-btn {
+        .info-btn, .cancer-btn, .motto-btn, .submission-main-btn {
             display: flex; align-items: center; justify-content: center;
             gap: 12px; background: rgba(25, 30, 45, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -113,22 +109,23 @@
         }
         .info-btn { margin-bottom: 1rem; }
         .cancer-btn { margin-bottom: 1rem; }
-        .motto-btn { margin-bottom: 1.8rem; }
-        .info-btn:hover, .cancer-btn:hover, .motto-btn:hover {
+        .motto-btn { margin-bottom: 1rem; }
+        .submission-main-btn { margin-bottom: 1.8rem; }
+        .info-btn:hover, .cancer-btn:hover, .motto-btn:hover, .submission-main-btn:hover {
             background: rgba(85, 70, 180, 0.7);
             transform: scale(1.02);
         }
-        .info-btn i, .cancer-btn i, .motto-btn i {
+        .info-btn i, .cancer-btn i, .motto-btn i, .submission-main-btn i {
             font-size: 1.3rem; color: #b7adff;
         }
-        .info-overlay, .cancer-overlay, .motto-overlay {
+        .info-overlay, .cancer-overlay, .motto-overlay, .submission-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px);
             z-index: 2000; display: none; align-items: center; justify-content: center;
             padding: 1.5rem;
         }
-        .info-overlay.active, .cancer-overlay.active, .motto-overlay.active { display: flex; }
-        .info-card, .motto-card {
+        .info-overlay.active, .cancer-overlay.active, .motto-overlay.active, .submission-overlay.active { display: flex; }
+        .info-card, .motto-card, .submission-card {
             background: rgba(18, 22, 35, 0.95); backdrop-filter: blur(20px);
             border-radius: 2.5rem; padding: 2rem 2rem 2.2rem;
             width: 100%; border: 1px solid rgba(255, 255, 255, 0.15);
@@ -137,6 +134,7 @@
         }
         .info-card { max-width: 400px; }
         .motto-card { max-width: 420px; }
+        .submission-card { max-width: 400px; }
         .cancer-card {
             background: rgba(18, 22, 35, 0.95); backdrop-filter: blur(20px);
             border-radius: 2.5rem; padding: 2rem 2rem 2.2rem;
@@ -157,7 +155,7 @@
         .cancer-card .close-btn {
             position: sticky; top: 0; float: right; z-index: 10;
         }
-        .info-title, .motto-title, .cancer-title {
+        .info-title, .motto-title, .cancer-title, .submission-title-modal {
             font-size: 1.2rem; font-weight: 600; color: #cdc7ff;
             margin-bottom: 1.2rem; text-align: center; letter-spacing: 1px;
         }
@@ -190,31 +188,18 @@
             background: rgba(85, 70, 180, 0.7);
             transform: scale(1.02);
         }
-        /* 投稿專區 */
-        .submission-section {
+        /* 投稿弹窗内的选项按钮 */
+        .submission-options {
             display: flex;
             flex-direction: column;
-            gap: 0.8rem;
-            margin-top: 0.2rem;
-            margin-bottom: 0.2rem;
-            padding: 0.8rem 0.6rem;
-            background: rgba(25, 30, 45, 0.5);
-            border-radius: 1.8rem;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            gap: 1rem;
         }
-        .submission-title {
-            text-align: center;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #cdc7ff;
-            letter-spacing: 1px;
-            margin-bottom: 0.1rem;
-        }
-        .submission-section .link-btn {
-            margin: 0;
+        .submission-options .link-btn {
             background: rgba(30, 36, 55, 0.8);
+            padding: 1rem;
+            font-size: 1.05rem;
         }
-        .submission-section .link-btn:hover {
+        .submission-options .link-btn:hover {
             background: rgba(85, 70, 180, 0.8);
         }
         .music-player {
@@ -414,7 +399,6 @@
             <span class="highlight">chan hyc</span><br>
             的個人網站
         </div>
-        <div class="welcome-sub">探索創意 · 匿名連結 · 即時互動</div>
     </div>
 </div>
 
@@ -444,22 +428,11 @@
                     <i class="fas fa-quote-left"></i> 座右銘
                 </button>
 
+                <button class="submission-main-btn" id="submissionMainBtn">
+                    <i class="fas fa-paper-plane"></i> 投稿專區
+                </button>
+
                 <div class="links-grid">
-                    <a href="https://ngl.link/www278278a?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRzdgR39oFleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAad1QHgTFR0yQpY9qU7hXsEEkMnMy00dPx05wETCkD6MYZziI1NdfSYkonQisw_aem_YRlYAVt9TJrgoe9I48i-OQ" target="_blank" rel="noopener noreferrer" class="link-btn">
-                        <i class="fas fa-user-secret"></i><span>匿名</span>
-                    </a>
-
-                    <!-- 投稿專區 -->
-                    <div class="submission-section">
-                        <div class="submission-title">📝 投稿專區</div>
-                        <a href="https://ngl.link/www278278a?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRzdgR39oFleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAad1QHgTFR0yQpY9qU7hXsEEkMnMy00dPx05wETCkD6MYZziI1NdfSYkonQisw_aem_YRlYAVt9TJrgoe9I48i-OQ" target="_blank" rel="noopener noreferrer" class="link-btn">
-                            <i class="fas fa-user-secret"></i><span>匿名投稿</span>
-                        </a>
-                        <a href="https://lovedader.github.io/dader/" target="_blank" rel="noopener noreferrer" class="link-btn">
-                            <i class="fas fa-heart"></i><span>情感語錄投稿</span>
-                        </a>
-                    </div>
-
                     <a href="https://mehyc.github.io/reserve/" target="_blank" rel="noopener noreferrer" class="link-btn">
                         <i class="fas fa-calendar-check"></i><span>預約系統</span>
                     </a>
@@ -555,6 +528,22 @@
         <div class="motto-title">📜 座 右 銘</div>
         <div class="motto-content" id="mottoContent">
             <!-- 內容由 JavaScript 載入 -->
+        </div>
+    </div>
+</div>
+
+<!-- 投稿專區彈窗 -->
+<div class="submission-overlay" id="submissionOverlay">
+    <div class="submission-card">
+        <button class="close-btn" id="submissionCloseBtn">&times;</button>
+        <div class="submission-title-modal">📝 投 稿 專 區</div>
+        <div class="submission-options">
+            <a href="https://ngl.link/www278278a?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRzdgR39oFleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAad1QHgTFR0yQpY9qU7hXsEEkMnMy00dPx05wETCkD6MYZziI1NdfSYkonQisw_aem_YRlYAVt9TJrgoe9I48i-OQ" target="_blank" rel="noopener noreferrer" class="link-btn">
+                <i class="fas fa-user-secret"></i><span>匿名投稿</span>
+            </a>
+            <a href="https://lovedader.github.io/dader/" target="_blank" rel="noopener noreferrer" class="link-btn">
+                <i class="fas fa-heart"></i><span>情感語錄投稿</span>
+            </a>
         </div>
     </div>
 </div>
@@ -952,6 +941,26 @@
         }
     });
 
+    // 投稿專區彈窗
+    const submissionMainBtn = document.getElementById('submissionMainBtn');
+    const submissionOverlay = document.getElementById('submissionOverlay');
+    const submissionCloseBtn = document.getElementById('submissionCloseBtn');
+
+    submissionMainBtn.addEventListener('click', () => {
+        submissionOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+    submissionCloseBtn.addEventListener('click', () => {
+        submissionOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+    submissionOverlay.addEventListener('click', (e) => {
+        if (e.target === submissionOverlay) {
+            submissionOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+
     // ========= 实时更新时间 =========
     function updateDateTime() {
         const now = new Date();
@@ -1090,25 +1099,23 @@
             if (!rel.includes('noopener')) link.rel = rel + ' noopener noreferrer';
         });
         const btns = document.querySelectorAll('.link-btn');
-        // 索引 0: 匿名
-        if (btns[0]) btns[0].addEventListener('click', () => showToast('📨 匿名提問箱 · 期待你的訊息'));
-        // 索引 1: 匿名投稿
-        if (btns[1]) btns[1].addEventListener('click', () => showToast('📝 匿名投稿 · 歡迎分享'));
-        // 索引 2: 情感語錄投稿
-        if (btns[2]) btns[2].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
-        // 索引 3: 預約系統
-        if (btns[3]) btns[3].addEventListener('click', () => showToast('📅 預約系統 · 立即預約'));
-        // 索引 4: 官方LINE
-        if (btns[4]) btns[4].addEventListener('click', () => showToast('💚 加入官方LINE · 即時聯繫'));
-        // 索引 5: 個人檔案
-        if (btns[5]) btns[5].addEventListener('click', () => showToast('👤 個人檔案 · 了解更多關於我'));
-        // 索引 6: YouTube
-        if (btns[6]) btns[6].addEventListener('click', () => showToast('🎬 前往 YouTube 頻道 · 觀看更多影片'));
-        // 索引 7: TikTok
-        if (btns[7]) btns[7].addEventListener('click', () => showToast('🎵 追蹤抖音 TikTok · 精彩短影音'));
+        // 索引 0: 預約系統
+        if (btns[0]) btns[0].addEventListener('click', () => showToast('📅 預約系統 · 立即預約'));
+        // 索引 1: 官方LINE
+        if (btns[1]) btns[1].addEventListener('click', () => showToast('💚 加入官方LINE · 即時聯繫'));
+        // 索引 2: 個人檔案
+        if (btns[2]) btns[2].addEventListener('click', () => showToast('👤 個人檔案 · 了解更多關於我'));
+        // 索引 3: YouTube
+        if (btns[3]) btns[3].addEventListener('click', () => showToast('🎬 前往 YouTube 頻道 · 觀看更多影片'));
+        // 索引 4: TikTok
+        if (btns[4]) btns[4].addEventListener('click', () => showToast('🎵 追蹤抖音 TikTok · 精彩短影音'));
+        // 索引 5: 匿名投稿（弹窗内）
+        if (btns[5]) btns[5].addEventListener('click', () => showToast('📨 匿名投稿 · 期待你的訊息'));
+        // 索引 6: 情感語錄投稿（弹窗内）
+        if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（含投稿專區）');
+    console.log('✅ Chan Hyc 秘密基地已載入（投稿專區已改為彈窗按鈕）');
 </script>
 </body>
 </html>
