@@ -451,7 +451,7 @@
             font-size: 0.95rem; letter-spacing: 1px; color: #b4b7d6; margin-top: 2px;
         }
         .countdown-hint {
-            font-size: 0.55px; color: #6a6f8a; margin-top: 4px;
+            font-size: 0.55rem; color: #6a6f8a; margin-top: 4px;
         }
         .countdown-hint i { font-size: 0.5rem; margin-right: 3px; }
         .fixed-footer {
@@ -676,7 +676,7 @@
         <button class="close-btn" id="submissionCloseBtn">&times;</button>
         <div class="submission-title-modal">📝 投 稿 專 區</div>
         <div class="submission-options">
-            <a href="https://ngl.link/www278278a?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRzdgR39oFleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAad1QHgTFR0yQpY9qU7hXsEEkMnMy00dPx05wETCkD6MYZziI1NdfSYkonQisw_aem_YRlYAVt9TJrgoe9I48i-OQ" target="_blank" rel="noopener noreferrer" class="link-btn">
+            <a href="https://anon-app.hyc0628.workers.dev/" target="_blank" rel="noopener noreferrer" class="link-btn">
                 <i class="fas fa-user-secret"></i><span>匿名投稿</span>
             </a>
             <a href="https://lovedader.github.io/dader/" target="_blank" rel="noopener noreferrer" class="link-btn">
@@ -897,20 +897,16 @@
             cdDisc.classList.add('playing');
             musicNotes.classList.add('active');
             floatingMusicBtn.classList.add('playing');
-            floatingMusicIcon.className = 'fas fa-music';
         } else {
             cdDisc.classList.remove('playing');
             musicNotes.classList.remove('active');
             floatingMusicBtn.classList.remove('playing');
-            floatingMusicIcon.className = 'fas fa-music';
         }
     }
 
     function syncPlayIcons(playing) {
         const iconClass = playing ? 'fas fa-pause' : 'fas fa-play';
         playIcon.className = iconClass;
-        // 同步悬浮按钮图标（若希望悬浮按钮也显示暂停，可取消下一行注释）
-        // floatingMusicIcon.className = playing ? 'fas fa-pause' : 'fas fa-music';
     }
 
     function playAudio() {
@@ -1299,7 +1295,7 @@
     };
 
     function bindButtons() {
-        document.querySelectorAll('a[href^="http"], a[href^="https://lin.ee"], a[href^="https://sites.google.com"], a[href^="https://youtube.com"], a[href^="https://www.tiktok.com"], a[href^="https://mehyc.github.io"], a[href^="https://lovedader.github.io"]').forEach(link => {
+        document.querySelectorAll('a[href^="http"], a[href^="https://lin.ee"], a[href^="https://sites.google.com"], a[href^="https://youtube.com"], a[href^="https://www.tiktok.com"], a[href^="https://mehyc.github.io"], a[href^="https://lovedader.github.io"], a[href^="https://anon-app.hyc0628.workers.dev"]').forEach(link => {
             if (!link.target) link.target = '_blank';
             let rel = link.rel || '';
             if (!rel.includes('noopener')) link.rel = rel + ' noopener noreferrer';
@@ -1314,7 +1310,7 @@
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（CD + 進度條 + 右側懸浮音樂控制彈窗）');
+    console.log('✅ Chan Hyc 秘密基地已載入（匿名投稿連結已更新）');
 </script>
 </body>
 </html>
