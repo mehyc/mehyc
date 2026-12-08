@@ -455,7 +455,32 @@
             transform: scale(0.96);
         }
 
-        /* ========= 遥控器 ========= */
+        /* ========= 遥控器开关按钮 ========= */
+        .remote-toggle-btn {
+            width: 100%;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(85, 70, 180, 0.35);
+            border: 1px solid rgba(170, 126, 255, 0.35);
+            color: #cdc7ff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .remote-toggle-btn:hover {
+            background: rgba(85, 70, 180, 0.6);
+        }
+        .remote-toggle-btn.active {
+            background: rgba(106, 90, 205, 0.65);
+            color: #fff;
+        }
+
+        /* ========= 遥控器（默认隐藏） ========= */
         .remote-section {
             width: 100%;
             background: rgba(0, 0, 0, 0.25);
@@ -463,7 +488,9 @@
             border-radius: 1rem;
             padding: 0.7rem 0.7rem 0.6rem;
             margin-top: 0.2rem;
+            display: none;
         }
+        .remote-section.open { display: block; }
         .remote-label {
             font-size: 0.65rem; color: #9f9fcf;
             text-align: center; letter-spacing: 1px;
@@ -516,17 +543,17 @@
             letter-spacing: 1px;
             gap: 6px;
         }
-        /* 清单面板（只读） */
+        /* 清单面板（只读，弹窗式） */
         .playlist-panel {
             display: none;
             width: 100%;
             max-height: 160px;
             overflow-y: auto;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(170, 126, 255, 0.3);
             border-radius: 0.8rem;
             padding: 0.4rem;
-            margin-top: 0.2rem;
+            margin-top: 0.5rem;
         }
         .playlist-panel.open { display: block; }
         .playlist-panel::-webkit-scrollbar { width: 4px; }
@@ -743,7 +770,7 @@
                         <i class="fab fa-youtube"></i><span>YouTube 頻道</span>
                     </a>
                     <a href="https://www.tiktok.com/@garygary0628?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" class="link-btn">
-                        <i class="fab fa-tiktok"></i><span>抖音 TikTok</span>
+                        <i class="fas fa-tiktok"></i><span>抖音 TikTok</span>
                     </a>
                 </div>
 
@@ -839,8 +866,13 @@
                 <button class="volume-adjust-btn" id="volumePlusBtn" title="音量 +2%">＋</button>
             </div>
 
-            <!-- 遥控器 -->
-            <div class="remote-section">
+            <!-- 遥控器开关按钮 -->
+            <button class="remote-toggle-btn" id="remoteToggleBtn">
+                <i class="fas fa-gamepad"></i> 遙控器
+            </button>
+
+            <!-- 遥控器（默认隐藏） -->
+            <div class="remote-section" id="remoteSection">
                 <div class="remote-label">📱 遙 控 器</div>
                 <div class="remote-display" id="remoteDisplay">輸入歌曲編號</div>
                 <div class="remote-grid" id="remoteGrid">
@@ -858,7 +890,7 @@
                         <i class="fas fa-list-ul"></i> 清單
                     </button>
                 </div>
-                <!-- 清单面板（只读） -->
+                <!-- 清单面板（只读，弹窗式） -->
                 <div class="playlist-panel" id="playlistPanel">
                     <div class="playlist-empty">載入中...</div>
                 </div>
@@ -979,6 +1011,8 @@
     const durationLabel = document.getElementById('durationLabel');
     const cdDisc = document.getElementById('cdDisc');
     const floatingMusicBtn = document.getElementById('floatingMusicBtn');
+    const remoteToggleBtn = document.getElementById('remoteToggleBtn');
+    const remoteSection = document.getElementById('remoteSection');
     const remoteGrid = document.getElementById('remoteGrid');
     const remoteListBtn = document.getElementById('remoteListBtn');
     const remoteDisplay = document.getElementById('remoteDisplay');
@@ -992,7 +1026,7 @@
     // 遥控器输入缓冲
     let remoteBuffer = '';
     let remoteTimer = null;
-    const REMOTE_TIMEOUT = 1200; // 1.2 秒内连续按数字视为组合输入
+    const REMOTE_TIMEOUT = 1200;
 
     // ===== 音量控制（預設 30%） =====
     const VOLUME_STEP = 2;
@@ -1203,6 +1237,23 @@
     });
 
     // ============================================================
+    // 📱 遥控器开关
+    // ============================================================
+    remoteToggleBtn.addEventListener('click', () => {
+        remoteSection.classList.toggle('open');
+        remoteToggleBtn.classList.toggle('active');
+        if (remoteSection.classList.contains('open')) {
+            renderPlaylistPanel();
+        } else {
+            // 关闭遥控器时一并关闭清单
+            playlistPanel.classList.remove('open');
+            remoteBuffer = '';
+            updateRemoteDisplay();
+            if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
+        }
+    });
+
+    // ============================================================
     // 📱 遥控器按键逻辑（组合输入：先按 1 再按 0 → 第 10 首）
     // ============================================================
     function updateRemoteDisplay() {
@@ -1246,12 +1297,10 @@
         if (!keyBtn) return;
         const key = keyBtn.getAttribute('data-key');
 
-        // 如果已有缓冲区且加上新数字会超过 3 位数，先提交再重新开始
         if (remoteBuffer.length >= 3) {
             commitRemoteBuffer();
         }
 
-        // 单按 0 且缓冲区为空 → 视为无效输入
         if (remoteBuffer === '' && key === '0') {
             remoteDisplay.textContent = '輸入：0';
             remoteTimer = setTimeout(() => {
@@ -1265,12 +1314,11 @@
         remoteBuffer += key;
         updateRemoteDisplay();
 
-        // 重设定时器：若 1.2 秒内未再按键，自动提交
         if (remoteTimer) clearTimeout(remoteTimer);
         remoteTimer = setTimeout(commitRemoteBuffer, REMOTE_TIMEOUT);
     });
 
-    // 清单按钮：显示 / 隐藏播放清单（只读）
+    // 清单按钮：显示 / 隐藏播放清单（弹窗式，只读）
     remoteListBtn.addEventListener('click', () => {
         playlistPanel.classList.toggle('open');
         if (playlistPanel.classList.contains('open')) {
@@ -1443,11 +1491,24 @@
     musicCtrlCloseBtn.addEventListener('click', () => {
         musicCtrlOverlay.classList.remove('active');
         document.body.style.overflow = '';
+        // 关闭视窗时重置遥控器状态
+        remoteSection.classList.remove('open');
+        remoteToggleBtn.classList.remove('active');
+        playlistPanel.classList.remove('open');
+        remoteBuffer = '';
+        updateRemoteDisplay();
+        if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
     });
     musicCtrlOverlay.addEventListener('click', (e) => {
         if (e.target === musicCtrlOverlay) {
             musicCtrlOverlay.classList.remove('active');
             document.body.style.overflow = '';
+            remoteSection.classList.remove('open');
+            remoteToggleBtn.classList.remove('active');
+            playlistPanel.classList.remove('open');
+            remoteBuffer = '';
+            updateRemoteDisplay();
+            if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
         }
     });
 
@@ -1598,7 +1659,7 @@
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（遙控器組合輸入 + 只讀清單）');
+    console.log('✅ Chan Hyc 秘密基地已載入（遙控器可展開 + 清單彈窗）');
 </script>
 </body>
 </html>
