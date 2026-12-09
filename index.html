@@ -926,7 +926,7 @@
     };
 
     // ============================================================
-    // 📥 從 Firebase 載入內容（座右銘、個人資料(含排序)、巨蟹座）
+    // 📥 從 Firebase 載入內容（座右銘、個人資料(含排序)、巨蟹座、歌曲名稱）
     // ============================================================
     function loadContentFromFirebase() {
         try {
@@ -986,6 +986,20 @@
                 if (data) document.getElementById('cancerContent').textContent = data;
             });
 
+            // 載入歌曲名稱
+            db.ref('music/names').on('value', (snapshot) => {
+                const data = snapshot.val();
+                customSongNames = data || {};
+                if (playlist.length > 0) {
+                    applyCustomNames();
+                    renderPlaylistPanel();
+                    if (playlist[currentIndex]) {
+                        updateMusicInfoText();
+                    }
+                }
+                console.log('✅ 已載入歌曲名稱', customSongNames);
+            });
+
             console.log('✅ 已從 Firebase 載入內容');
         } catch (err) {
             console.error('載入內容失敗:', err);
@@ -1022,6 +1036,7 @@
     let currentIndex = 0;
     let isPlaying = false;
     let isDraggingProgress = false;
+    let customSongNames = {}; // { "01": "歌名", "02": "歌名" }
 
     // 遥控器输入缓冲
     let remoteBuffer = '';
@@ -1090,6 +1105,24 @@
         });
     }
 
+    function applyCustomNames() {
+        playlist.forEach(track => {
+            const key = String(track.index).padStart(2, '0');
+            if (customSongNames && customSongNames[key] && customSongNames[key].trim()) {
+                track.title = customSongNames[key];
+            } else {
+                track.title = `歌曲 ${key}`;
+            }
+        });
+    }
+
+    function updateMusicInfoText() {
+        if (playlist.length === 0) return;
+        const track = playlist[currentIndex];
+        const infoText = `第 ${currentIndex + 1} / ${playlist.length} 首 · ${track.title}`;
+        musicCtrlNow.innerText = infoText;
+    }
+
     async function scanMusicFiles() {
         musicCtrlNow.innerText = '🔍 掃描音樂檔案中...';
         renderPlaylistPanel();
@@ -1111,6 +1144,7 @@
         await Promise.all(checks);
         found.sort((a, b) => a.index - b.index);
         playlist = found;
+        applyCustomNames();
 
         if (playlist.length === 0) {
             musicCtrlNow.innerText = '⚠️ 找不到任何音樂檔案';
@@ -1129,8 +1163,7 @@
         currentIndex = index;
         audio.src = playlist[index].src;
         audio.load();
-        const infoText = `第 ${index + 1} / ${playlist.length} 首 · ${playlist[index].title}`;
-        musicCtrlNow.innerText = infoText;
+        updateMusicInfoText();
         progressBar.value = 0;
         currentTimeLabel.innerText = '0:00';
         durationLabel.innerText = '0:00';
@@ -1245,7 +1278,6 @@
         if (remoteSection.classList.contains('open')) {
             renderPlaylistPanel();
         } else {
-            // 关闭遥控器时一并关闭清单
             playlistPanel.classList.remove('open');
             remoteBuffer = '';
             updateRemoteDisplay();
@@ -1254,7 +1286,7 @@
     });
 
     // ============================================================
-    // 📱 遥控器按键逻辑（组合输入：先按 1 再按 0 → 第 10 首）
+    // 📱 遥控器按键逻辑（组合输入）
     // ============================================================
     function updateRemoteDisplay() {
         if (remoteBuffer) {
@@ -1283,13 +1315,13 @@
             return;
         }
         if (trackNum > playlist.length) {
-            showToast(`⚠️ 目前只有 ${playlist.length} 首音樂`);
+            showToast(`❌ 找不到歌曲 ${String(trackNum).padStart(2, '0')}`);
             return;
         }
         const targetIndex = trackNum - 1;
         loadTrack(targetIndex);
         if (isPlaying) playAudio();
-        showToast(`🎵 切換到第 ${trackNum} 首`);
+        showToast(`🎵 切換到第 ${trackNum} 首 · ${playlist[targetIndex].title}`);
     }
 
     remoteGrid.addEventListener('click', (e) => {
@@ -1318,7 +1350,6 @@
         remoteTimer = setTimeout(commitRemoteBuffer, REMOTE_TIMEOUT);
     });
 
-    // 清单按钮：显示 / 隐藏播放清单（弹窗式，只读）
     remoteListBtn.addEventListener('click', () => {
         playlistPanel.classList.toggle('open');
         if (playlistPanel.classList.contains('open')) {
@@ -1335,8 +1366,9 @@
         let html = '';
         playlist.forEach((track, i) => {
             const activeClass = i === currentIndex ? ' active' : '';
+            const num = String(track.index).padStart(2, '0');
             html += `<div class="playlist-item${activeClass}">
-                        <span class="pl-index">${String(i + 1).padStart(2, '0')}</span>
+                        <span class="pl-index">${num}</span>
                         <span class="pl-title">${track.title}</span>
                      </div>`;
         });
@@ -1491,7 +1523,6 @@
     musicCtrlCloseBtn.addEventListener('click', () => {
         musicCtrlOverlay.classList.remove('active');
         document.body.style.overflow = '';
-        // 关闭视窗时重置遥控器状态
         remoteSection.classList.remove('open');
         remoteToggleBtn.classList.remove('active');
         playlistPanel.classList.remove('open');
@@ -1659,7 +1690,7 @@
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（遙控器可展開 + 清單彈窗）');
+    console.log('✅ Chan Hyc 秘密基地已載入');
 </script>
 </body>
 </html>
