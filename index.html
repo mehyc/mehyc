@@ -346,11 +346,11 @@
         .music-ctrl-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             z-index: 2000; display: none;
-            pointer-events: none; /* 穿透遮罩 */
+            pointer-events: none; /* 穿透遮罩，背景可点击 */
         }
         .music-ctrl-overlay.active { display: block; }
 
-        /* 浮动画布本身可拖动 */
+        /* 浮动画布本身（任意位置可拖动） */
         .music-ctrl-card {
             position: absolute;
             top: 50%; left: 50%;
@@ -366,18 +366,30 @@
             box-shadow: 0 25px 40px rgba(0, 0, 0, 0.6);
             animation: fadeInScale 0.3s ease-out;
             pointer-events: auto;
-            cursor: default;
+            cursor: grab; /* 提示整体可拖拽 */
+        }
+        .music-ctrl-card:active {
+            cursor: grabbing;
         }
         .music-ctrl-card::-webkit-scrollbar { width: 4px; }
         .music-ctrl-card::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
         .music-ctrl-card::-webkit-scrollbar-thumb { background: rgba(170, 126, 255, 0.4); border-radius: 10px; }
 
-        /* 拖动把手 */
+        /* 关闭按钮（右上角） */
+        .music-ctrl-close {
+            position: absolute; right: 12px; top: 12px;
+            background: none; border: none; color: #8e93b0;
+            font-size: 1.5rem; cursor: pointer; transition: color 0.2s;
+            z-index: 10;
+        }
+        .music-ctrl-close:hover { color: #fff; }
+
+        /* 标题栏（可拖动） */
         .music-ctrl-header {
             display: flex; align-items: center; justify-content: center;
             position: relative;
             margin-bottom: 0.8rem;
-            cursor: move; /* 提示可拖动 */
+            cursor: move;
             padding-bottom: 0.4rem;
             border-bottom: 1px solid rgba(255,255,255,0.08);
             user-select: none;
@@ -385,18 +397,30 @@
         .music-ctrl-title {
             font-size: 1rem; margin-bottom: 0;
         }
-        .music-ctrl-close {
-            position: absolute; right: 0; top: 0;
-            background: none; border: none; color: #8e93b0;
-            font-size: 1.3rem; cursor: pointer; transition: color 0.2s;
-            line-height: 1;
-        }
-        .music-ctrl-close:hover { color: #fff; }
 
         .music-ctrl-body {
             display: flex; flex-direction: column; align-items: center;
             gap: 0.85rem;
         }
+        
+        /* 页面切换状态控制 */
+        .main-controls-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+        }
+        .remote-area {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+        }
+        .music-ctrl-body.show-remote .main-controls-area { display: none; }
+        .music-ctrl-body.show-remote .remote-area { display: flex; }
+
         .music-ctrl-now {
             text-align: center; font-size: 0.72rem; color: #b4b7d6;
             line-height: 1.5;
@@ -507,23 +531,8 @@
         .remote-toggle-btn:hover {
             background: rgba(85, 70, 180, 0.6);
         }
-        .remote-toggle-btn.active {
-            background: rgba(106, 90, 205, 0.65);
-            color: #fff;
-        }
 
-        /* ========= 遥控器（默认隐藏） ========= */
-        .remote-section {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.25);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 1rem;
-            padding: 0.7rem 0.7rem 0.6rem;
-            margin-top: 0.2rem;
-            display: none;
-            flex-direction: column;
-        }
-        .remote-section.open { display: flex; }
+        /* ========= 遥控器及清单 ========= */
         .remote-label {
             font-size: 0.65rem; color: #9f9fcf;
             text-align: center; letter-spacing: 1px;
@@ -532,7 +541,7 @@
         
         /* 清单面板（只读，遥控器上方展开） */
         .playlist-panel {
-            display: none;
+            display: block; /* 进入遥控器区域后默认显示 */
             width: 100%;
             max-height: 150px;
             overflow-y: auto;
@@ -542,7 +551,6 @@
             padding: 0.4rem;
             margin-bottom: 0.6rem; /* 在遥控器上方 */
         }
-        .playlist-panel.open { display: block; }
         .playlist-panel::-webkit-scrollbar { width: 4px; }
         .playlist-panel::-webkit-scrollbar-thumb { background: rgba(170, 126, 255, 0.4); border-radius: 10px; }
         .playlist-item {
@@ -584,11 +592,13 @@
             margin-bottom: 0.5rem;
             min-height: 1.6rem;
             letter-spacing: 2px;
+            width: 100%;
         }
         .remote-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
+            width: 100%;
         }
         .remote-key {
             height: 36px;
@@ -610,6 +620,7 @@
         .remote-key:active {
             transform: scale(0.93);
         }
+        /* 替换原「清單」按钮为「音樂控制」按钮 */
         .remote-key.key-list {
             grid-column: span 3;
             background: rgba(85, 70, 180, 0.35);
@@ -878,42 +889,49 @@
 <!-- 音乐控制小视窗（可拖动的浮动画布） -->
 <div class="music-ctrl-overlay" id="musicCtrlOverlay">
     <div class="music-ctrl-card" id="musicCtrlCard">
+        <!-- 关闭按钮 -->
+        <button class="music-ctrl-close" id="musicCtrlCloseBtn">&times;</button>
+        
+        <!-- 标题栏（可拖动） -->
         <div class="music-ctrl-header" id="musicCtrlHeader">
             <div class="music-ctrl-title">🎵 音 樂 控 制</div>
-            <button class="music-ctrl-close" id="musicCtrlCloseBtn">&times;</button>
         </div>
         
-        <div class="music-ctrl-body">
-            <div class="music-ctrl-now" id="musicCtrlNow">載入中...</div>
+        <div class="music-ctrl-body" id="musicCtrlBody">
+            
+            <!-- ========= 主控区域 ========= -->
+            <div class="main-controls-area">
+                <div class="music-ctrl-now" id="musicCtrlNow">載入中...</div>
 
-            <div class="music-ctrl-controls">
-                <button id="ctrlPrevBtn" title="上一首"><i class="fas fa-backward"></i></button>
-                <button id="ctrlPlayPauseBtn" class="play-btn" title="播放/暫停"><i class="fas fa-play" id="ctrlPlayIcon"></i></button>
-                <button id="ctrlNextBtn" title="下一首"><i class="fas fa-forward"></i></button>
+                <div class="music-ctrl-controls">
+                    <button id="ctrlPrevBtn" title="上一首"><i class="fas fa-backward"></i></button>
+                    <button id="ctrlPlayPauseBtn" class="play-btn" title="播放/暫停"><i class="fas fa-play" id="ctrlPlayIcon"></i></button>
+                    <button id="ctrlNextBtn" title="下一首"><i class="fas fa-forward"></i></button>
+                </div>
+
+                <div class="music-ctrl-volume">
+                    <i class="fas fa-volume-up" id="volIconTop"></i>
+                    <input type="range" class="volume-horizontal" id="volumeHorizontal" min="0" max="100" value="30">
+                    <span class="volume-value-small" id="volumeValueSmall">30%</span>
+                </div>
+
+                <!-- 音量 +− 按钮 -->
+                <div class="volume-adjust-row">
+                    <button class="volume-adjust-btn" id="volumeMinusBtn" title="音量 -2%">−</button>
+                    <button class="volume-adjust-btn" id="volumePlusBtn" title="音量 +2%">＋</button>
+                </div>
+
+                <!-- 遥控器开关按钮 -->
+                <button class="remote-toggle-btn" id="remoteToggleBtn">
+                    <i class="fas fa-gamepad"></i> 遙控器
+                </button>
             </div>
 
-            <div class="music-ctrl-volume">
-                <i class="fas fa-volume-up" id="volIconTop"></i>
-                <input type="range" class="volume-horizontal" id="volumeHorizontal" min="0" max="100" value="30">
-                <span class="volume-value-small" id="volumeValueSmall">30%</span>
-            </div>
-
-            <!-- 音量 +− 按钮 -->
-            <div class="volume-adjust-row">
-                <button class="volume-adjust-btn" id="volumeMinusBtn" title="音量 -2%">−</button>
-                <button class="volume-adjust-btn" id="volumePlusBtn" title="音量 +2%">＋</button>
-            </div>
-
-            <!-- 遥控器开关按钮 -->
-            <button class="remote-toggle-btn" id="remoteToggleBtn">
-                <i class="fas fa-gamepad"></i> 遙控器
-            </button>
-
-            <!-- 遥控器（默认隐藏） -->
-            <div class="remote-section" id="remoteSection">
+            <!-- ========= 遥控器区域 ========= -->
+            <div class="remote-area">
                 <div class="remote-label">📱 遙 控 器</div>
                 
-                <!-- 清单面板移到上方 -->
+                <!-- 清单面板在上方 -->
                 <div class="playlist-panel" id="playlistPanel">
                     <div class="playlist-empty">載入中...</div>
                 </div>
@@ -930,11 +948,13 @@
                     <button class="remote-key" data-key="8">8</button>
                     <button class="remote-key" data-key="9">9</button>
                     <button class="remote-key" data-key="0">0</button>
-                    <button class="remote-key key-list" id="remoteListBtn" title="播放清單">
-                        <i class="fas fa-list-ul"></i> 清單
+                    <!-- 这里将「清單」按钮变更为「音樂控制」按钮 -->
+                    <button class="remote-key key-list" id="backToCtrlBtn" title="返回音樂控制">
+                        <i class="fas fa-sliders-h"></i> 音樂控制
                     </button>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
@@ -966,7 +986,7 @@
     };
 
     // ============================================================
-    // 📥 從 Firebase 載入內容（座右銘、個人資料(含排序)、巨蟹座、歌曲名稱）
+    // 📥 從 Firebase 載入內容
     // ============================================================
     function loadContentFromFirebase() {
         try {
@@ -987,13 +1007,9 @@
                     const order = data.order || defaultOrder;
 
                     let licenseStr = '';
-                    if (data.licenseMoto && data.licenseCar) {
-                        licenseStr = '機車、汽車';
-                    } else if (data.licenseMoto) {
-                        licenseStr = '機車';
-                    } else if (data.licenseCar) {
-                        licenseStr = '汽車';
-                    }
+                    if (data.licenseMoto && data.licenseCar) licenseStr = '機車、汽車';
+                    else if (data.licenseMoto) licenseStr = '機車';
+                    else if (data.licenseCar) licenseStr = '汽車';
 
                     const fieldData = {
                         location: { label: '📍 哪裡人：', value: data.location || '' },
@@ -1016,7 +1032,6 @@
                     });
 
                     html = html.replace(/<br>$/, '');
-
                     document.getElementById('infoContent').innerHTML = html;
                 }
             });
@@ -1066,11 +1081,13 @@
     const cdDisc = document.getElementById('cdDisc');
     const floatingMusicBtn = document.getElementById('floatingMusicBtn');
     const remoteToggleBtn = document.getElementById('remoteToggleBtn');
-    const remoteSection = document.getElementById('remoteSection');
+    const backToCtrlBtn = document.getElementById('backToCtrlBtn');
     const remoteGrid = document.getElementById('remoteGrid');
-    const remoteListBtn = document.getElementById('remoteListBtn');
     const remoteDisplay = document.getElementById('remoteDisplay');
     const playlistPanel = document.getElementById('playlistPanel');
+    
+    // 页面切换控制
+    const musicCtrlBody = document.getElementById('musicCtrlBody');
 
     // 浮动画布相关
     const musicCtrlOverlay = document.getElementById('musicCtrlOverlay');
@@ -1094,13 +1111,9 @@
     const VOLUME_DEFAULT = 30;
 
     function updateVolumeIcon(val) {
-        if (val == 0) {
-            volIconTop.className = 'fas fa-volume-mute';
-        } else if (val < 50) {
-            volIconTop.className = 'fas fa-volume-down';
-        } else {
-            volIconTop.className = 'fas fa-volume-up';
-        }
+        if (val == 0) volIconTop.className = 'fas fa-volume-mute';
+        else if (val < 50) volIconTop.className = 'fas fa-volume-down';
+        else volIconTop.className = 'fas fa-volume-up';
     }
 
     function applyVolume(val) {
@@ -1121,17 +1134,13 @@
     volumeMinusBtn.addEventListener('click', () => {
         const current = Number(volumeHorizontal.value);
         const newVal = applyVolume(current - VOLUME_STEP);
-        if (newVal === 0 && current === 0) {
-            showToast('🔇 音量已為 0%');
-        }
+        if (newVal === 0 && current === 0) showToast('🔇 音量已為 0%');
     });
 
     volumePlusBtn.addEventListener('click', () => {
         const current = Number(volumeHorizontal.value);
         const newVal = applyVolume(current + VOLUME_STEP);
-        if (newVal === 100 && current === 100) {
-            showToast('🔊 音量已為 100%');
-        }
+        if (newVal === 100 && current === 100) showToast('🔊 音量已為 100%');
     });
 
     function formatTime(seconds) {
@@ -1180,9 +1189,7 @@
             const fileName = `${num}.mp3`;
             checks.push(
                 checkFileExists(fileName).then(exists => {
-                    if (exists) {
-                        found.push({ title: `歌曲 ${num}`, src: fileName, index: i });
-                    }
+                    if (exists) found.push({ title: `歌曲 ${num}`, src: fileName, index: i });
                 })
             );
         }
@@ -1242,13 +1249,9 @@
             setPlayVisualState(true);
         }).catch(err => {
             console.log('播放失敗:', err);
-            if (err.name === 'NotSupportedError') {
-                showToast('❌ 找不到音樂檔案，請確認已上傳 MP3');
-            } else if (err.name === 'NotAllowedError') {
-                showToast('⚠️ 請手動點擊播放按鈕');
-            } else {
-                showToast('❌ 播放失敗：' + err.name);
-            }
+            if (err.name === 'NotSupportedError') showToast('❌ 找不到音樂檔案，請確認已上傳 MP3');
+            else if (err.name === 'NotAllowedError') showToast('⚠️ 請手動點擊播放按鈕');
+            else showToast('❌ 播放失敗：' + err.name);
         });
     }
 
@@ -1295,16 +1298,12 @@
     progressBar.addEventListener('input', (e) => {
         isDraggingProgress = true;
         const percent = e.target.value;
-        if (audio.duration) {
-            currentTimeLabel.innerText = formatTime((percent / 100) * audio.duration);
-        }
+        if (audio.duration) currentTimeLabel.innerText = formatTime((percent / 100) * audio.duration);
     });
 
     progressBar.addEventListener('change', (e) => {
         const percent = e.target.value;
-        if (audio.duration) {
-            audio.currentTime = (percent / 100) * audio.duration;
-        }
+        if (audio.duration) audio.currentTime = (percent / 100) * audio.duration;
         isDraggingProgress = false;
     });
 
@@ -1316,22 +1315,18 @@
     });
 
     // ============================================================
-    // 📱 遥控器开关
+    // 📱 页面切换（主控与遥控器）
     // ============================================================
     remoteToggleBtn.addEventListener('click', () => {
-        remoteSection.classList.toggle('open');
-        remoteToggleBtn.classList.toggle('active');
-        if (remoteSection.classList.contains('open')) {
-            // 打开遥控器时，自动展开清单
-            playlistPanel.classList.add('open');
-            renderPlaylistPanel();
-        } else {
-            // 关闭遥控器时，关闭清单
-            playlistPanel.classList.remove('open');
-            remoteBuffer = '';
-            updateRemoteDisplay();
-            if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
-        }
+        musicCtrlBody.classList.add('show-remote');
+        renderPlaylistPanel(); // 确保清单更新
+    });
+
+    backToCtrlBtn.addEventListener('click', () => {
+        musicCtrlBody.classList.remove('show-remote');
+        remoteBuffer = '';
+        updateRemoteDisplay();
+        if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
     });
 
     // ============================================================
@@ -1399,13 +1394,6 @@
         remoteTimer = setTimeout(commitRemoteBuffer, REMOTE_TIMEOUT);
     });
 
-    remoteListBtn.addEventListener('click', () => {
-        playlistPanel.classList.toggle('open');
-        if (playlistPanel.classList.contains('open')) {
-            renderPlaylistPanel();
-        }
-    });
-
     function renderPlaylistPanel() {
         if (!playlistPanel) return;
         if (playlist.length === 0) {
@@ -1427,9 +1415,7 @@
     let welcomeSpoken = false;
 
     function updateWelcomeVoice() {
-        if (!welcomeSpoken && playlist.length > 0) {
-            speakWelcome();
-        }
+        if (!welcomeSpoken && playlist.length > 0) speakWelcome();
     }
 
     function speakWelcome() {
@@ -1459,9 +1445,7 @@
     // ========= Firebase 瀏覽次數計數器 =========
     function startRealtimeCounter() {
         try {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
             const db = firebase.database();
             const viewsRef = db.ref('total_views');
 
@@ -1472,9 +1456,7 @@
             viewsRef.on('value', (snapshot) => {
                 const count = snapshot.val();
                 const viewElem = document.getElementById('total_view_display');
-                if (viewElem && count !== null) {
-                    viewElem.innerText = count.toLocaleString();
-                }
+                if (viewElem && count !== null) viewElem.innerText = count.toLocaleString();
             });
         } catch (err) {
             console.error("Firebase Error:", err);
@@ -1562,18 +1544,16 @@
     });
 
     // ============================================================
-    // 浮动音乐控制视窗（可拖动）
+    // 浮动音乐控制视窗（可任意位置拖动）
     // ============================================================
     floatingMusicBtn.addEventListener('click', () => {
         musicCtrlOverlay.classList.add('active');
-        // 不要禁止背景滚动，因为只是浮动
+        musicCtrlBody.classList.remove('show-remote'); // 重置为主控页面
     });
 
     function closeMusicCtrl() {
         musicCtrlOverlay.classList.remove('active');
-        remoteSection.classList.remove('open');
-        remoteToggleBtn.classList.remove('active');
-        playlistPanel.classList.remove('open');
+        musicCtrlBody.classList.remove('show-remote');
         remoteBuffer = '';
         updateRemoteDisplay();
         if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
@@ -1581,20 +1561,28 @@
 
     musicCtrlCloseBtn.addEventListener('click', closeMusicCtrl);
     
-    // 点击遮罩空白处关闭（仅当点击 overlay 本身时）
+    // 点击遮罩空白处关闭
     musicCtrlOverlay.addEventListener('click', (e) => {
         if (e.target === musicCtrlOverlay) {
             closeMusicCtrl();
         }
     });
 
-    // 拖动逻辑
+    // ============================================================
+    // 拖动逻辑：监听整个卡片，除了交互元素（按钮/输入框/滑动条等）
+    // ============================================================
     let isDragging = false;
     let startX, startY, initialLeft, initialTop;
+    let hasMoved = false; // 用于判断是拖动还是点击
 
-    musicCtrlHeader.addEventListener('mousedown', (e) => {
-        if (e.target.closest('.music-ctrl-close')) return; // 点关闭按钮不触发拖动
+    musicCtrlCard.addEventListener('mousedown', (e) => {
+        // 如果点击的是按钮、输入框、滑动条、链接或关闭按钮，则不触发拖动
+        if (e.target.closest('button, input, a, .music-ctrl-close, .volume-horizontal, .remote-key, .playlist-item')) {
+            return;
+        }
+
         isDragging = true;
+        hasMoved = false;
         
         // 获取当前实际位置
         const rect = musicCtrlCard.getBoundingClientRect();
@@ -1610,6 +1598,9 @@
 
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
+        
+        // 阻止默认的文本选中事件
+        e.preventDefault();
     });
 
     function onMouseMove(e) {
@@ -1617,6 +1608,8 @@
         let dx = e.clientX - startX;
         let dy = e.clientY - startY;
         
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) hasMoved = true;
+
         let newLeft = initialLeft + dx;
         let newTop = initialTop + dy;
 
@@ -1785,7 +1778,7 @@
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（浮動音樂控制 + 遙控器清單在上）');
+    console.log('✅ Chan Hyc 秘密基地已載入（任意位置可拖动）');
 </script>
 </body>
 </html>
