@@ -221,13 +221,13 @@
         .info-btn i, .cancer-btn i, .motto-btn i, .submission-main-btn i {
             font-size: 1.3rem; color: #b7adff;
         }
-        .info-overlay, .cancer-overlay, .motto-overlay, .submission-overlay, .music-ctrl-overlay {
+        .info-overlay, .cancer-overlay, .motto-overlay, .submission-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px);
             z-index: 2000; display: none; align-items: center; justify-content: center;
             padding: 1.5rem;
         }
-        .info-overlay.active, .cancer-overlay.active, .motto-overlay.active, .submission-overlay.active, .music-ctrl-overlay.active { display: flex; }
+        .info-overlay.active, .cancer-overlay.active, .motto-overlay.active, .submission-overlay.active { display: flex; }
         .info-card, .motto-card, .submission-card {
             background: rgba(18, 22, 35, 0.95); backdrop-filter: blur(20px);
             border-radius: 2.5rem; padding: 2rem 2rem 2.2rem;
@@ -342,26 +342,57 @@
             50% { box-shadow: 0 6px 28px rgba(170, 78, 255, 0.85); }
         }
 
-        /* ========= 音乐控制小视窗 ========= */
+        /* ========= 浮动画布：音乐控制小视窗 ========= */
+        .music-ctrl-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2000; display: none;
+            pointer-events: none; /* 穿透遮罩 */
+        }
+        .music-ctrl-overlay.active { display: block; }
+
+        /* 浮动画布本身可拖动 */
         .music-ctrl-card {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
             background: rgba(18, 22, 35, 0.96); backdrop-filter: blur(20px);
             border-radius: 1.6rem;
             padding: 1.4rem 1.4rem 1.5rem;
             width: 100%;
             max-width: 330px;
-            max-height: 90vh;
+            max-height: 85vh;
             overflow-y: auto;
             border: 1px solid rgba(255, 255, 255, 0.15);
             box-shadow: 0 25px 40px rgba(0, 0, 0, 0.6);
             animation: fadeInScale 0.3s ease-out;
-            position: relative;
+            pointer-events: auto;
+            cursor: default;
         }
         .music-ctrl-card::-webkit-scrollbar { width: 4px; }
         .music-ctrl-card::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
         .music-ctrl-card::-webkit-scrollbar-thumb { background: rgba(170, 126, 255, 0.4); border-radius: 10px; }
-        .music-ctrl-title {
-            font-size: 1rem; margin-bottom: 0.9rem;
+
+        /* 拖动把手 */
+        .music-ctrl-header {
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            margin-bottom: 0.8rem;
+            cursor: move; /* 提示可拖动 */
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            user-select: none;
         }
+        .music-ctrl-title {
+            font-size: 1rem; margin-bottom: 0;
+        }
+        .music-ctrl-close {
+            position: absolute; right: 0; top: 0;
+            background: none; border: none; color: #8e93b0;
+            font-size: 1.3rem; cursor: pointer; transition: color 0.2s;
+            line-height: 1;
+        }
+        .music-ctrl-close:hover { color: #fff; }
+
         .music-ctrl-body {
             display: flex; flex-direction: column; align-items: center;
             gap: 0.85rem;
@@ -369,6 +400,7 @@
         .music-ctrl-now {
             text-align: center; font-size: 0.72rem; color: #b4b7d6;
             line-height: 1.5;
+            width: 100%;
         }
         .music-ctrl-controls {
             display: flex; align-items: center; justify-content: center;
@@ -489,13 +521,57 @@
             padding: 0.7rem 0.7rem 0.6rem;
             margin-top: 0.2rem;
             display: none;
+            flex-direction: column;
         }
-        .remote-section.open { display: block; }
+        .remote-section.open { display: flex; }
         .remote-label {
             font-size: 0.65rem; color: #9f9fcf;
             text-align: center; letter-spacing: 1px;
             margin-bottom: 0.5rem;
         }
+        
+        /* 清单面板（只读，遥控器上方展开） */
+        .playlist-panel {
+            display: none;
+            width: 100%;
+            max-height: 150px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(170, 126, 255, 0.3);
+            border-radius: 0.8rem;
+            padding: 0.4rem;
+            margin-bottom: 0.6rem; /* 在遥控器上方 */
+        }
+        .playlist-panel.open { display: block; }
+        .playlist-panel::-webkit-scrollbar { width: 4px; }
+        .playlist-panel::-webkit-scrollbar-thumb { background: rgba(170, 126, 255, 0.4); border-radius: 10px; }
+        .playlist-item {
+            display: flex; align-items: center;
+            gap: 8px;
+            padding: 0.45rem 0.6rem;
+            border-radius: 0.5rem;
+            font-size: 0.72rem;
+            color: #c6c9e2;
+            cursor: default;
+        }
+        .playlist-item.active {
+            background: rgba(106, 90, 205, 0.45);
+            color: #fff;
+            font-weight: 600;
+        }
+        .playlist-item .pl-index {
+            font-family: monospace;
+            min-width: 22px;
+            color: #9f9fcf;
+        }
+        .playlist-item.active .pl-index { color: #b7adff; }
+        .playlist-empty {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8e93b0;
+            padding: 0.6rem;
+        }
+
         .remote-display {
             text-align: center;
             font-family: 'Inter', monospace;
@@ -542,47 +618,6 @@
             font-size: 0.78rem;
             letter-spacing: 1px;
             gap: 6px;
-        }
-        /* 清单面板（只读，弹窗式） */
-        .playlist-panel {
-            display: none;
-            width: 100%;
-            max-height: 160px;
-            overflow-y: auto;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(170, 126, 255, 0.3);
-            border-radius: 0.8rem;
-            padding: 0.4rem;
-            margin-top: 0.5rem;
-        }
-        .playlist-panel.open { display: block; }
-        .playlist-panel::-webkit-scrollbar { width: 4px; }
-        .playlist-panel::-webkit-scrollbar-thumb { background: rgba(170, 126, 255, 0.4); border-radius: 10px; }
-        .playlist-item {
-            display: flex; align-items: center;
-            gap: 8px;
-            padding: 0.45rem 0.6rem;
-            border-radius: 0.5rem;
-            font-size: 0.72rem;
-            color: #c6c9e2;
-            cursor: default;
-        }
-        .playlist-item.active {
-            background: rgba(106, 90, 205, 0.45);
-            color: #fff;
-            font-weight: 600;
-        }
-        .playlist-item .pl-index {
-            font-family: monospace;
-            min-width: 22px;
-            color: #9f9fcf;
-        }
-        .playlist-item.active .pl-index { color: #b7adff; }
-        .playlist-empty {
-            text-align: center;
-            font-size: 0.7rem;
-            color: #8e93b0;
-            padding: 0.6rem;
         }
 
         .countdown-container {
@@ -840,11 +875,14 @@
     </div>
 </div>
 
-<!-- 音乐控制小视窗 -->
+<!-- 音乐控制小视窗（可拖动的浮动画布） -->
 <div class="music-ctrl-overlay" id="musicCtrlOverlay">
-    <div class="music-ctrl-card">
-        <button class="close-btn" id="musicCtrlCloseBtn">&times;</button>
-        <div class="music-ctrl-title">🎵 音 樂 控 制</div>
+    <div class="music-ctrl-card" id="musicCtrlCard">
+        <div class="music-ctrl-header" id="musicCtrlHeader">
+            <div class="music-ctrl-title">🎵 音 樂 控 制</div>
+            <button class="music-ctrl-close" id="musicCtrlCloseBtn">&times;</button>
+        </div>
+        
         <div class="music-ctrl-body">
             <div class="music-ctrl-now" id="musicCtrlNow">載入中...</div>
 
@@ -874,6 +912,12 @@
             <!-- 遥控器（默认隐藏） -->
             <div class="remote-section" id="remoteSection">
                 <div class="remote-label">📱 遙 控 器</div>
+                
+                <!-- 清单面板移到上方 -->
+                <div class="playlist-panel" id="playlistPanel">
+                    <div class="playlist-empty">載入中...</div>
+                </div>
+
                 <div class="remote-display" id="remoteDisplay">輸入歌曲編號</div>
                 <div class="remote-grid" id="remoteGrid">
                     <button class="remote-key" data-key="1">1</button>
@@ -889,10 +933,6 @@
                     <button class="remote-key key-list" id="remoteListBtn" title="播放清單">
                         <i class="fas fa-list-ul"></i> 清單
                     </button>
-                </div>
-                <!-- 清单面板（只读，弹窗式） -->
-                <div class="playlist-panel" id="playlistPanel">
-                    <div class="playlist-empty">載入中...</div>
                 </div>
             </div>
         </div>
@@ -1032,11 +1072,17 @@
     const remoteDisplay = document.getElementById('remoteDisplay');
     const playlistPanel = document.getElementById('playlistPanel');
 
+    // 浮动画布相关
+    const musicCtrlOverlay = document.getElementById('musicCtrlOverlay');
+    const musicCtrlCard = document.getElementById('musicCtrlCard');
+    const musicCtrlHeader = document.getElementById('musicCtrlHeader');
+    const musicCtrlCloseBtn = document.getElementById('musicCtrlCloseBtn');
+
     let playlist = [];
     let currentIndex = 0;
     let isPlaying = false;
     let isDraggingProgress = false;
-    let customSongNames = {}; // { "01": "歌名", "02": "歌名" }
+    let customSongNames = {};
 
     // 遥控器输入缓冲
     let remoteBuffer = '';
@@ -1276,8 +1322,11 @@
         remoteSection.classList.toggle('open');
         remoteToggleBtn.classList.toggle('active');
         if (remoteSection.classList.contains('open')) {
+            // 打开遥控器时，自动展开清单
+            playlistPanel.classList.add('open');
             renderPlaylistPanel();
         } else {
+            // 关闭遥控器时，关闭清单
             playlistPanel.classList.remove('open');
             remoteBuffer = '';
             updateRemoteDisplay();
@@ -1512,36 +1561,82 @@
         }
     });
 
-    // 音乐控制小视窗（右侧悬浮按钮）
-    const musicCtrlOverlay = document.getElementById('musicCtrlOverlay');
-    const musicCtrlCloseBtn = document.getElementById('musicCtrlCloseBtn');
-
+    // ============================================================
+    // 浮动音乐控制视窗（可拖动）
+    // ============================================================
     floatingMusicBtn.addEventListener('click', () => {
         musicCtrlOverlay.classList.add('active');
-        document.body.style.overflow = 'hidden';
+        // 不要禁止背景滚动，因为只是浮动
     });
-    musicCtrlCloseBtn.addEventListener('click', () => {
+
+    function closeMusicCtrl() {
         musicCtrlOverlay.classList.remove('active');
-        document.body.style.overflow = '';
         remoteSection.classList.remove('open');
         remoteToggleBtn.classList.remove('active');
         playlistPanel.classList.remove('open');
         remoteBuffer = '';
         updateRemoteDisplay();
         if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
-    });
+    }
+
+    musicCtrlCloseBtn.addEventListener('click', closeMusicCtrl);
+    
+    // 点击遮罩空白处关闭（仅当点击 overlay 本身时）
     musicCtrlOverlay.addEventListener('click', (e) => {
         if (e.target === musicCtrlOverlay) {
-            musicCtrlOverlay.classList.remove('active');
-            document.body.style.overflow = '';
-            remoteSection.classList.remove('open');
-            remoteToggleBtn.classList.remove('active');
-            playlistPanel.classList.remove('open');
-            remoteBuffer = '';
-            updateRemoteDisplay();
-            if (remoteTimer) { clearTimeout(remoteTimer); remoteTimer = null; }
+            closeMusicCtrl();
         }
     });
+
+    // 拖动逻辑
+    let isDragging = false;
+    let startX, startY, initialLeft, initialTop;
+
+    musicCtrlHeader.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.music-ctrl-close')) return; // 点关闭按钮不触发拖动
+        isDragging = true;
+        
+        // 获取当前实际位置
+        const rect = musicCtrlCard.getBoundingClientRect();
+        // 移除默认居中 transform，改为绝对定位 left/top
+        musicCtrlCard.style.transform = 'none';
+        musicCtrlCard.style.left = rect.left + 'px';
+        musicCtrlCard.style.top = rect.top + 'px';
+
+        startX = e.clientX;
+        startY = e.clientY;
+        initialLeft = rect.left;
+        initialTop = rect.top;
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    });
+
+    function onMouseMove(e) {
+        if (!isDragging) return;
+        let dx = e.clientX - startX;
+        let dy = e.clientY - startY;
+        
+        let newLeft = initialLeft + dx;
+        let newTop = initialTop + dy;
+
+        // 限制在视窗内
+        const cardRect = musicCtrlCard.getBoundingClientRect();
+        const maxLeft = window.innerWidth - cardRect.width;
+        const maxTop = window.innerHeight - cardRect.height;
+
+        newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+        newTop = Math.max(0, Math.min(newTop, maxTop));
+
+        musicCtrlCard.style.left = newLeft + 'px';
+        musicCtrlCard.style.top = newTop + 'px';
+    }
+
+    function onMouseUp() {
+        isDragging = false;
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+    }
 
     // ========= 实时更新时间 =========
     function updateDateTime() {
@@ -1690,7 +1785,7 @@
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入');
+    console.log('✅ Chan Hyc 秘密基地已載入（浮動音樂控制 + 遙控器清單在上）');
 </script>
 </body>
 </html>
