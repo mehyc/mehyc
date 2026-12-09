@@ -189,6 +189,12 @@
         databaseURL: "https://mehyc-7eabb-default-rtdb.asia-southeast1.firebasedatabase.app/"
     };
 
+    // 確保 Firebase 初始化
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+
     let playlist = [];
     let customSongNames = {};
 
@@ -226,20 +232,19 @@
         });
     }
 
+    // 讀取自訂名稱
     async function loadCustomNames() {
         try {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-            const db = firebase.database();
             const snap = await db.ref('music/names').once('value');
             customSongNames = snap.val() || {};
+            console.log('✅ 已讀取 Firebase 歌曲名稱:', customSongNames);
         } catch (err) {
-            console.error('載入名稱失敗:', err);
+            console.error('讀取名稱失敗:', err);
             customSongNames = {};
         }
     }
 
+    // 掃描根目錄的 MP3
     async function scanSongs() {
         adminList.innerHTML = '<div class="admin-empty">🔍 掃描歌曲中...</div>';
         const found = [];
@@ -280,6 +285,7 @@
         adminList.innerHTML = html;
     }
 
+    // 儲存全部
     async function saveAllNames() {
         const inputs = adminList.querySelectorAll('.admin-name-input');
         const names = {};
@@ -291,7 +297,6 @@
 
         saveBtn.disabled = true;
         try {
-            const db = firebase.database();
             await db.ref('music/names').set(names);
             customSongNames = names;
             showStatus('✅ 歌曲名稱已儲存至 Firebase', '#22c55e');
