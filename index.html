@@ -21,46 +21,173 @@
             padding-bottom: 115px;
             overflow-x: hidden;
         }
-        /* ========= 欢迎弹窗 ========= */
+
+        /* ========= Android TV 风格欢迎弹窗 ========= */
         .welcome-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(12px);
+            background: #0a0c14;
             z-index: 1000; display: flex; align-items: center; justify-content: center;
-            transition: opacity 0.8s ease, visibility 0.8s ease;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
             opacity: 1; visibility: visible;
+            overflow: hidden;
         }
         .welcome-overlay.auto-hide {
             opacity: 0; visibility: hidden;
-            transition: opacity 0.8s ease, visibility 0.8s ease;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
         }
-        .welcome-card {
-            background: rgba(18, 22, 35, 0.8); backdrop-filter: blur(20px);
-            border-radius: 2.5rem; padding: 2.5rem 2rem; max-width: 420px; width: 90%;
-            text-align: center; border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+
+        /* 背景光晕 */
+        .welcome-bg-glow {
+            position: absolute;
+            width: 420px; height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(66,133,244,0.22) 0%, rgba(234,67,53,0.12) 35%, rgba(251,188,5,0.08) 60%, rgba(52,168,83,0.05) 80%, transparent 100%);
+            filter: blur(30px);
+            animation: bgBreath 2.2s ease-in-out infinite alternate;
         }
-        .welcome-text {
-            font-size: 1.8rem; font-weight: 700; margin-bottom: 0.8rem;
-            line-height: 1.5; color: #fff; display: inline-block;
-            transform-style: preserve-3d; perspective: 600px;
-            animation: flipBounce 1.0s ease-in-out infinite;
+        @keyframes bgBreath {
+            from { transform: scale(0.85); opacity: 0.5; }
+            to { transform: scale(1.15); opacity: 1; }
         }
-        @keyframes flipBounce {
-            0%   { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
-            15%  { transform: translateY(-8px) rotateX(5deg) rotateY(8deg); }
-            30%  { transform: translateY(0px) rotateX(0deg) rotateY(15deg); }
-            45%  { transform: translateY(8px) rotateX(-5deg) rotateY(8deg); }
-            60%  { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
-            75%  { transform: translateY(-5px) rotateX(8deg) rotateY(-8deg); }
-            90%  { transform: translateY(5px) rotateX(-8deg) rotateY(-4deg); }
-            100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+
+        /* 四个彩色光点汇聚 */
+        .tv-dots {
+            position: absolute;
+            width: 200px; height: 200px;
+            display: flex; align-items: center; justify-content: center;
         }
-        .welcome-text .highlight {
-            background: linear-gradient(115deg, #FFF, #cdc7ff);
-            background-clip: text; -webkit-background-clip: text; color: transparent;
+        .tv-dot {
+            position: absolute;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 18px currentColor, 0 0 35px currentColor;
+            animation: dotFly 1.4s ease-out forwards;
         }
-        .main-wrapper { opacity: 0; transition: opacity 0.8s ease; }
+        .tv-dot.blue   { background: #4285F4; color: #4285F4; }
+        .tv-dot.red    { background: #EA4335; color: #EA4335; }
+        .tv-dot.yellow { background: #FBBC05; color: #FBBC05; }
+        .tv-dot.green  { background: #34A853; color: #34A853; }
+
+        /* 分别从四个方向飞入中心 */
+        .tv-dot.blue   { --tx: -110px; --ty: -70px; animation-delay: 0.1s; }
+        .tv-dot.red    { --tx: 110px;  --ty: -70px; animation-delay: 0.25s; }
+        .tv-dot.yellow { --tx: -110px; --ty: 70px;  animation-delay: 0.4s; }
+        .tv-dot.green  { --tx: 110px;  --ty: 70px;  animation-delay: 0.55s; }
+
+        @keyframes dotFly {
+            0% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.6);
+            }
+            30% { opacity: 1; }
+            65% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            85% {
+                opacity: 0.9;
+                transform: translate(0, 0) scale(1.1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(0, 0) scale(2.4);
+            }
+        }
+
+        /* 中央 Logo 文字 */
+        .welcome-logo-text {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            opacity: 0;
+            animation: logoAppear 1.2s ease-out 0.8s forwards;
+        }
+        @keyframes logoAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.7);
+                filter: blur(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0);
+            }
+        }
+        .welcome-logo-text .brand {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, #4285F4, #EA4335, #FBBC05, #34A853);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: block;
+            line-height: 1.3;
+        }
+        .welcome-logo-text .sub {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #cdd0f0;
+            letter-spacing: 3px;
+            margin-top: 0.4rem;
+            display: block;
+            opacity: 0.9;
+        }
+
+        /* 底部加载条 */
+        .tv-loading-bar {
+            position: absolute;
+            bottom: 16%;
+            width: 140px; height: 4px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+        .tv-loading-bar::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; height: 100%; width: 40%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #4285F4, #EA4335, #FBBC05, #34A853);
+            animation: loadingSlide 1.1s ease-in-out infinite;
+        }
+        @keyframes loadingSlide {
+            0% { left: -40%; }
+            100% { left: 100%; }
+        }
+
+        /* 右下角跳过按钮 */
+        .skip-btn {
+            position: absolute;
+            bottom: 24px; right: 24px;
+            padding: 0.55rem 1.2rem;
+            border-radius: 60px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e2f5;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: 0.2s;
+            z-index: 5;
+            font-family: inherit;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .skip-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: scale(1.04);
+        }
+        .skip-btn:active {
+            transform: scale(0.96);
+        }
+
+        .main-wrapper { opacity: 0; transition: opacity 0.6s ease; }
         .main-wrapper.visible { opacity: 1; }
+
         /* ========= 跑马灯 ========= */
         .marquee-wrapper {
             position: sticky; top: 0; width: 100%;
@@ -102,7 +229,6 @@
             gap: 0.6rem;
         }
 
-        /* 左侧头像（固定尺寸，不放大缩小） */
         .avatar-wrapper {
             width: 68px; height: 68px;
             border-radius: 50%;
@@ -118,17 +244,15 @@
             display: block;
         }
 
-        /* 右侧播放器组 */
         .player-group {
             display: flex;
             align-items: center;
             gap: 0.6rem;
             flex: 1;
             justify-content: flex-end;
-            min-width: 0; /* 防止内容撑破 */
+            min-width: 0;
         }
 
-        /* 缩小后的播放器 */
         .right-player {
             display: flex;
             flex-direction: column;
@@ -204,7 +328,6 @@
             to { transform: rotate(360deg); }
         }
 
-        /* 底部进度条 */
         .player-bottom {
             width: 100%;
             margin-top: 0.3rem;
@@ -234,7 +357,6 @@
             box-shadow: 0 0 6px rgba(106, 90, 205, 0.6);
         }
 
-        /* 播放器的右侧直接播放按钮 */
         .main-play-btn {
             width: 40px; height: 40px;
             border-radius: 50%;
@@ -256,7 +378,6 @@
             transform: scale(0.95);
         }
 
-        /* ========= 其他原有样式 ========= */
         .name {
             font-size: 2rem; font-weight: 700; text-align: center;
             background: linear-gradient(115deg, #FFF, #cdc7ff);
@@ -377,7 +498,6 @@
             background: rgba(85, 70, 180, 0.8);
         }
 
-        /* ========= 右侧悬浮「音乐控制」竖向按钮 ========= */
         .floating-music-btn {
             position: fixed;
             right: 12px;
@@ -414,7 +534,6 @@
             50% { box-shadow: 0 6px 28px rgba(170, 78, 255, 0.85); }
         }
 
-        /* ========= 浮动画布：音乐控制小视窗 ========= */
         .music-ctrl-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             z-index: 2000; display: none;
@@ -439,9 +558,7 @@
             pointer-events: auto;
             cursor: grab;
         }
-        .music-ctrl-card:active {
-            cursor: grabbing;
-        }
+        .music-ctrl-card:active { cursor: grabbing; }
         .music-ctrl-card::-webkit-scrollbar { width: 4px; }
         .music-ctrl-card::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
         .music-ctrl-card::-webkit-scrollbar-thumb { background: rgba(170, 126, 255, 0.4); border-radius: 10px; }
@@ -463,9 +580,7 @@
             border-bottom: 1px solid rgba(255,255,255,0.08);
             user-select: none;
         }
-        .music-ctrl-title {
-            font-size: 1rem; margin-bottom: 0;
-        }
+        .music-ctrl-title { font-size: 1rem; margin-bottom: 0; }
 
         .music-ctrl-body {
             display: flex; flex-direction: column; align-items: center;
@@ -574,9 +689,7 @@
             background: rgba(85, 70, 180, 0.8);
             transform: scale(1.04);
         }
-        .volume-adjust-btn:active {
-            transform: scale(0.96);
-        }
+        .volume-adjust-btn:active { transform: scale(0.96); }
 
         .remote-toggle-btn {
             width: 100%;
@@ -594,9 +707,7 @@
             transition: 0.2s;
             font-family: inherit;
         }
-        .remote-toggle-btn:hover {
-            background: rgba(85, 70, 180, 0.6);
-        }
+        .remote-toggle-btn:hover { background: rgba(85, 70, 180, 0.6); }
 
         .remote-label {
             font-size: 0.65rem; color: #9f9fcf;
@@ -678,12 +789,8 @@
             transition: 0.15s;
             user-select: none;
         }
-        .remote-key:hover {
-            background: rgba(85, 70, 180, 0.85);
-        }
-        .remote-key:active {
-            transform: scale(0.93);
-        }
+        .remote-key:hover { background: rgba(85, 70, 180, 0.85); }
+        .remote-key:active { transform: scale(0.93); }
         .remote-key.key-list {
             grid-column: span 3;
             background: rgba(85, 70, 180, 0.35);
@@ -746,21 +853,9 @@
             box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
         }
         @keyframes greenPulse {
-            0% {
-                transform: scale(1);
-                opacity: 1;
-                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7), 0 0 4px 1px rgba(34, 197, 94, 0.6);
-            }
-            50% {
-                transform: scale(1.25);
-                opacity: 0.85;
-                box-shadow: 0 0 0 8px rgba(34, 197, 94, 0), 0 0 12px 4px rgba(34, 197, 94, 0.8);
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7), 0 0 4px 1px rgba(34, 197, 94, 0.6);
-            }
+            0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7), 0 0 4px 1px rgba(34, 197, 94, 0.6); }
+            50% { transform: scale(1.25); opacity: 0.85; box-shadow: 0 0 0 8px rgba(34, 197, 94, 0), 0 0 12px 4px rgba(34, 197, 94, 0.8); }
+            100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7), 0 0 4px 1px rgba(34, 197, 94, 0.6); }
         }
         .toast-msg {
             position: fixed; bottom: 100px; left: 50%;
@@ -779,31 +874,16 @@
             to { opacity: 1; transform: scale(1); }
         }
 
-        /* ========= 手機版微調（保持整齊不跑位） ========= */
         @media (max-width: 480px) {
             .main-content { padding: 1rem 0.8rem; }
             .profile-card { padding: 1.2rem; border-radius: 1.8rem; }
-            .top-profile-row {
-                padding: 0.65rem 0.75rem;
-                gap: 0.5rem;
-            }
-            .avatar-wrapper {
-                width: 58px; height: 58px;
-            }
-            .cd-stage {
-                width: 48px; height: 48px;
-            }
-            .cd-disc {
-                width: 42px; height: 42px;
-            }
-            .cd-center {
-                width: 16px; height: 16px;
-            }
+            .top-profile-row { padding: 0.65rem 0.75rem; gap: 0.5rem; }
+            .avatar-wrapper { width: 58px; height: 58px; }
+            .cd-stage { width: 48px; height: 48px; }
+            .cd-disc { width: 42px; height: 42px; }
+            .cd-center { width: 16px; height: 16px; }
             .cd-center i { font-size: 0.4rem; }
-            .main-play-btn {
-                width: 34px; height: 34px;
-                font-size: 0.9rem;
-            }
+            .main-play-btn { width: 34px; height: 34px; font-size: 0.9rem; }
             .right-player .music-title { font-size: 0.58rem; }
             .player-bottom .time-label { font-size: 0.42rem; min-width: 18px; }
             .progress-bar { height: 3px; }
@@ -811,14 +891,11 @@
             .progress-bar::-moz-range-thumb { width: 8px; height: 8px; }
 
             .name { font-size: 1.7rem; }
-            .welcome-text { font-size: 1.4rem; }
             .time-display { font-size: 0.72rem; padding: 0.4rem 0.75rem; }
             .countdown-main { font-size: 1.4rem; }
             .countdown-sub { font-size: 0.8rem; }
 
-            .floating-music-btn {
-                width: 34px; padding: 10px 0; font-size: 0.7rem; right: 8px;
-            }
+            .floating-music-btn { width: 34px; padding: 10px 0; font-size: 0.7rem; right: 8px; }
             .music-ctrl-controls button { width: 38px; height: 38px; font-size: 0.9rem; }
             .music-ctrl-controls .play-btn { width: 48px; height: 48px; font-size: 1.1rem; }
             .volume-adjust-btn { height: 28px; font-size: 0.85rem; }
@@ -832,19 +909,34 @@
             }
             .submission-main-btn { margin-bottom: 1.3rem; }
             .link-btn { padding: 0.8rem; font-size: 0.95rem; }
+
+            .welcome-logo-text .brand { font-size: 1.8rem; letter-spacing: 3px; }
+            .welcome-logo-text .sub { font-size: 0.8rem; letter-spacing: 2px; }
+            .tv-dot { width: 18px; height: 18px; }
+            .tv-loading-bar { bottom: 20%; width: 110px; }
+            .skip-btn { bottom: 16px; right: 16px; font-size: 0.78rem; padding: 0.45rem 1rem; }
         }
     </style>
 </head>
 <body>
 
+<!-- Android TV 开机动画 -->
 <div id="welcomeOverlay" class="welcome-overlay">
-    <div class="welcome-card">
-        <div class="welcome-text">
-            歡迎使用<br>
-            <span class="highlight">chan hyc</span><br>
-            的個人網站
-        </div>
+    <div class="welcome-bg-glow"></div>
+    <div class="tv-dots">
+        <div class="tv-dot blue"></div>
+        <div class="tv-dot red"></div>
+        <div class="tv-dot yellow"></div>
+        <div class="tv-dot green"></div>
     </div>
+    <div class="welcome-logo-text">
+        <span class="brand">hyc</span>
+        <span class="sub">歡迎使用 hyc 的個人網站</span>
+    </div>
+    <div class="tv-loading-bar"></div>
+    <button class="skip-btn" id="skipWelcomeBtn" type="button">
+        <i class="fas fa-forward-step"></i> 跳過
+    </button>
 </div>
 
 <div id="mainWrapper" class="main-wrapper">
@@ -861,12 +953,10 @@
 
                 <!-- ========= 左侧头像 + 右侧音乐播放器 + 播放键 ========= -->
                 <div class="top-profile-row">
-                    <!-- 左侧头像 -->
                     <div class="avatar-wrapper">
                         <img src="avatar.jpg" alt="avatar">
                     </div>
 
-                    <!-- 右侧播放器组 -->
                     <div class="player-group">
                         <div class="right-player">
                             <div class="music-title">🎵 音樂</div>
@@ -884,7 +974,6 @@
                             </div>
                         </div>
 
-                        <!-- 独立的播放键 -->
                         <button class="main-play-btn" id="mainPlayPauseBtn" title="播放/暫停">
                             <i class="fas fa-play" id="mainPlayIcon"></i>
                         </button>
@@ -961,8 +1050,7 @@
     <div class="info-card">
         <button class="close-btn" id="infoCloseBtn">&times;</button>
         <div class="info-title">👤 個 人 資 料</div>
-        <div class="info-content" id="infoContent">
-        </div>
+        <div class="info-content" id="infoContent"></div>
     </div>
 </div>
 
@@ -971,8 +1059,7 @@
     <div class="cancer-card">
         <button class="close-btn" id="cancerCloseBtn">&times;</button>
         <div class="cancer-title">♋ 巨 蟹 座</div>
-        <div class="cancer-content" id="cancerContent">
-        </div>
+        <div class="cancer-content" id="cancerContent"></div>
     </div>
 </div>
 
@@ -981,8 +1068,7 @@
     <div class="motto-card">
         <button class="close-btn" id="mottoCloseBtn">&times;</button>
         <div class="motto-title">📜 座 右 銘</div>
-        <div class="motto-content" id="mottoContent">
-        </div>
+        <div class="motto-content" id="mottoContent"></div>
     </div>
 </div>
 
@@ -1010,7 +1096,6 @@
             <div class="music-ctrl-title">🎵 音 樂 控 制</div>
         </div>
         <div class="music-ctrl-body" id="musicCtrlBody">
-            <!-- 主控区域 -->
             <div class="main-controls-area">
                 <div class="music-ctrl-now" id="musicCtrlNow">載入中...</div>
                 <div class="music-ctrl-controls">
@@ -1032,7 +1117,6 @@
                 </button>
             </div>
 
-            <!-- 遥控器区域 -->
             <div class="remote-area">
                 <div class="remote-label">📱 遙 控 器</div>
                 <div class="playlist-panel" id="playlistPanel">
@@ -1064,8 +1148,16 @@
 <script>
     const welcomeOverlay = document.getElementById('welcomeOverlay');
     const mainWrapper = document.getElementById('mainWrapper');
+    const skipWelcomeBtn = document.getElementById('skipWelcomeBtn');
 
-    setTimeout(() => {
+    let welcomeClosed = false;
+    let welcomeTimer = null;
+
+    function enterMainPage() {
+        if (welcomeClosed) return;
+        welcomeClosed = true;
+        if (welcomeTimer) clearTimeout(welcomeTimer);
+
         welcomeOverlay.classList.add('auto-hide');
         setTimeout(() => {
             welcomeOverlay.style.display = 'none';
@@ -1075,8 +1167,14 @@
             if (typeof loadContentFromFirebase === 'function') loadContentFromFirebase();
             document.body.style.overflow = '';
             speakWelcome();
-        }, 800);
-    }, 3500);
+        }, 600);
+    }
+
+    // 4秒后自动进入
+    welcomeTimer = setTimeout(enterMainPage, 4000);
+
+    // 点击跳过立即进入
+    skipWelcomeBtn.addEventListener('click', enterMainPage);
 
     document.body.style.overflow = 'hidden';
 
@@ -1847,7 +1945,7 @@
         if (btns[6]) btns[6].addEventListener('click', () => showToast('💌 情感語錄投稿 · 寫下你的心情'));
     }
 
-    console.log('✅ Chan Hyc 秘密基地已載入（手機版鎖定不縮放）');
+    console.log('✅ Chan Hyc 秘密基地已載入（Android TV 風格開機動畫 4秒 + 跳過按鈕）');
 </script>
 </body>
 </html>
